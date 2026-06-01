@@ -14,8 +14,8 @@ static char     sccsid[] = "@(#)wmgr_menu.c 20.42 93/06/28";
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
-#if defined(sparc) || defined(__linux__)
-#if defined(SVR4) || defined(__linux__)
+#if defined(sparc) || defined(__linux__) || defined(__FreeBSD__)
+#if defined(SVR4) || defined(__linux__) || defined(__FreeBSD__)
 #include <unistd.h>
 #else
 #include <vfork.h>
@@ -159,7 +159,7 @@ wmgr_constructargs(args, programname, otherargs, maxargcount)
     char           *args[], *programname, *otherargs;
     int             maxargcount;
 {   
-#define terminatearg() {*cpt = NULL;needargstart = 1;}
+#define terminatearg() {*cpt = 0; needargstart = 1;}
 #define STRINGQUOTE     '"'
     int             argindex = 0, needargstart = 1, quotedstring = 0;
     register char  *cpt;

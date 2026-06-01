@@ -517,7 +517,7 @@ window_set_parent(window, parent)
     Inputmask       im;
 
     if (win_private->parent == parent)
-	return;
+	return 0;
     win_private->parent = parent;
     DRAWABLE_INFO_MACRO(window, info);
     if (parent == xv_get(xv_screen(info), XV_ROOT))
@@ -634,9 +634,8 @@ window_start_rescaling(window, state)
  */
 
 Xv_private void
-window_calculate_new_size(parent, window, state, new_width, new_height)
-    Xv_Window       parent, window;
-    int            *new_width, *new_height;
+window_calculate_new_size(Xv_Window parent, Xv_window window,
+    int *new_width, int *new_height)
 {
     Window_info    *win = WIN_PRIVATE(window);
     Window_info    *par = WIN_PRIVATE(parent);
@@ -724,7 +723,8 @@ window_adjust_rects(rect_obj_list, parent_public, num_elems, parent_width, paren
     int             i;
 
     for (i = 0; i < num_elems; i++) {
-	window_calculate_new_size(parent_public, &(rect_obj_list[i].sw), &new_width, &new_height);
+	window_calculate_new_size(parent_public,
+	    (rect_obj_list[i].sw), &new_width, &new_height);
 	/* add it to the local version */
 	rect_obj_list[i].new_rect.r_width = new_width;
 	rect_obj_list[i].new_rect.r_height = new_height;
@@ -766,8 +766,9 @@ window_adjust_rects(rect_obj_list, parent_public, num_elems, parent_width, paren
 	 */
 
 	adjust_rect_obj(num_elems, this_sw, rect_obj_list, parent_width, parent_height);
-	window_outer_to_innerrect(&(rect_obj_list[this_sw]),
-				  rect_obj_list[this_sw].new_rect);
+	/* XXX TODO: type conv assignment? */
+	window_outer_to_innerrect((Xv_Window)&(rect_obj_list[this_sw]),
+				  &rect_obj_list[this_sw].new_rect);
     }
 }
 

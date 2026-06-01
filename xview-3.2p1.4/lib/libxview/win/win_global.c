@@ -46,25 +46,27 @@ int             win_grabiodebug;
 /*
  * Server operations applying globally.
  */
+int
 win_lockdata(window)
     Xv_object       window;
 {
     Xv_Drawable_info *info;
 
     if (win_lockdatadebug)
-	return;
+	return 0;
     DRAWABLE_INFO_MACRO(window, info);
 
     XGrabServer(xv_display(info));
 }
 
+int
 win_unlockdata(window)
     Xv_object       window;
 {
     Xv_Drawable_info *info;
 
     if (win_lockdatadebug)
-	return;
+	return 0;
     DRAWABLE_INFO_MACRO(window, info);
 
     XUngrabServer(xv_display(info));
@@ -99,7 +101,7 @@ xv_win_grab(window, im, cursor_window, cursor, grab_pointer, grab_kbd,
     if (status)
         *status = 1; /* initialize to be OK */
     if (win_grabiodebug)
-	return;
+	return 0;
     DRAWABLE_INFO_MACRO(window, info);
     display = xv_display(info);
 
@@ -169,7 +171,7 @@ xv_win_ungrab(window, ungrab_pointer, ungrab_kbd, ungrab_server)
     Display        *display;
 
     if (win_grabiodebug)
-	return;
+	return 0;
     DRAWABLE_INFO_MACRO(window, info);
     display = xv_display(info);
 
@@ -188,6 +190,7 @@ xv_win_ungrab(window, ungrab_pointer, ungrab_kbd, ungrab_server)
 	xv_set(xv_server(info), SERVER_JOURNAL_SYNC_EVENT, 1, 0);
 }
 
+int
 win_grabio(window)
     Xv_object       window;
 {
@@ -196,6 +199,7 @@ win_grabio(window)
     return (win_xgrabio_async(window, im, 0, 0));
 }
 
+int
 win_xgrabio_sync(window, im, cursor_window, cursor)
     Xv_object       window;
     Inputmask      *im;
@@ -207,7 +211,7 @@ win_xgrabio_sync(window, im, cursor_window, cursor)
     unsigned int    xevent_mask = win_im_to_xmask(window, im);
 
     if (win_grabiodebug)
-	return;
+	return 0;
     DRAWABLE_INFO_MACRO(window, info);
     display = xv_display(info);
 
@@ -256,7 +260,7 @@ win_xgrabio_async(window, im, cursor_window, cursor)
     unsigned int    xevent_mask = win_im_to_xmask(window, im);
 
     if (win_grabiodebug)
-	return;
+	return 0;
     DRAWABLE_INFO_MACRO(window, info);
     display = xv_display(info);
 
@@ -316,7 +320,7 @@ win_releaseio(window)
     Display        *display;
 
     if (win_grabiodebug)
-	return;
+	return 0;
     DRAWABLE_INFO_MACRO(window, info);
     display = xv_display(info);
 

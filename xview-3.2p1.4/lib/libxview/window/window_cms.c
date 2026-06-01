@@ -20,7 +20,7 @@ static char     sccsid[] = "@(#)window_cms.c 20.57 93/06/28";
 #include <X11/Xatom.h>
 
 
-Attr_attribute  xv_cms_name_key = NULL;
+Attr_attribute  xv_cms_name_key = XV_ATTR_NULL;
 void            window_set_cms();
 void		window_set_cmap_property();
 
@@ -55,7 +55,7 @@ window_set_cms_name(win_public, new_name)
     } else {
 	if (cur_name) {
 	    if (strcmp(cur_name, new_name) == 0)
-		return;
+		return 0;
 	    else
 		xv_free(cur_name);
 	}
@@ -81,7 +81,7 @@ window_set_cms_data(win_public, cms_data)
     DRAWABLE_INFO_MACRO(win_public, info);
     /* This hack is here so that Guide 1.1 can still work on monochrome */
     if ((xv_depth(info) < 2)  && (cms_data) && (cms_data->size > 2))
-      return;
+      return 0;
 
     visual_class = (int)xv_get(win_public, XV_VISUAL_CLASS);
     visual = (Visual *)xv_get(win_public, XV_VISUAL);
@@ -92,7 +92,7 @@ window_set_cms_data(win_public, cms_data)
 with a static visual"),
 		 ERROR_PKG, WINDOW,
 		 0);
-	return;
+	return 0;
     }
     if (!xv_cms_name_key) {
 	xv_error(XV_NULL,
@@ -100,7 +100,7 @@ with a static visual"),
 	    XV_MSG("Attempting to set colormap segment data before naming the segment"),
 	  ERROR_PKG, WINDOW,
 	  0);
-	return;
+	return 0;
     }
     cur_name = (char *) xv_get(win_public, XV_KEY_DATA, xv_cms_name_key);
 

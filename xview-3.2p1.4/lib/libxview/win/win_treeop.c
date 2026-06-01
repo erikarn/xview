@@ -280,8 +280,9 @@ win_numbertoname(winnumber, name)
 {
     extern Xv_object xv_default_display;
 
+    /* XXX TODO: macro to convert Xv_object -> ptr? */
     (void) win_name_for_qualified_xid(name,
-                xv_get(xv_default_display, XV_DISPLAY), winnumber);
+                (Display *) xv_get(xv_default_display, XV_DISPLAY), winnumber);
 }
  
 Xv_public char *

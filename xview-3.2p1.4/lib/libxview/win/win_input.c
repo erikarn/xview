@@ -55,6 +55,9 @@ static char     sccsid[] = "@(#)win_input.c 20.208 93/06/28";
 #include <xview/textsw.h>
 #include <xview/termsw.h>
 
+/* XXX why? */
+#define NULL (void *) 0
+
 static void     tvdiff();
 static void     win_handle_quick_selection();
 static int      BlockForEvent();
@@ -613,12 +616,12 @@ xevent_to_event(display, xevent, event, pwindow)
     register int    	 event_type = (xevent->type & 0177);
     register unsigned 	 temp;
     XAnyEvent      	*any = (XAnyEvent *) xevent;
-    Xv_object       	 window = NULL;
+    Xv_object       	 window = XV_NULL;
     Xv_Drawable_info 	*info;
     Xv_opaque       	 server_public;
     static XID      	 pointer_window_xid;
     static short    	 nbuttons = 0;
-    static Xv_opaque 	 last_server_public = NULL;
+    static Xv_opaque 	 last_server_public = XV_NULL;
     static unsigned int  but2_mod,
 			 but3_mod,
 			 chord,
@@ -1662,8 +1665,8 @@ xv_input_pending(dpy, fd)
     }
 
     while (QLength(dpy)) {
-	window = xview_x_input_readevent(dpy, &event, NULL, FALSE, FALSE,
-				         NULL, &xevent);
+	window = xview_x_input_readevent(dpy, &event, XV_NULL, FALSE, FALSE,
+				         XV_NULL, &xevent);
 	if (window)
 	    switch (event_id(&event)) {
 

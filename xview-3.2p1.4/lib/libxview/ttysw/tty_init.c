@@ -30,7 +30,9 @@ static char     sccsid[] = "@(#)tty_init.c 20.71 93/06/28";
 #include <sys/bufmod.h>
 #endif	/* XV_USE_SVR4_PTYS */
 
-#ifndef SVR4
+#if defined(__FreeBSD__)
+#include <utmpx.h>
+#elif !defined(SVR4)
 #include <utmp.h>
 #else
  /* #include <sys/sigaction.h> */  /* vmh - 7/16/90 The compiler chokes
@@ -233,7 +235,7 @@ ttysw_init_folio_internal(tty_public)
 {
     extern          ttysw_eventstd();
     Ttysw_folio     ttysw;
-    Xv_opaque       font = NULL;
+    Xv_opaque       font = XV_NULL;
     int             is_client_pane;
     char            *font_name = NULL;
 
@@ -994,7 +996,9 @@ updateutmp(username, ttyslotuse, ttyfd)
     /*
      * Update /etc/utmp
      */
-#ifndef SVR4
+#if defined(__FreeBSD__)
+    struct utmpx     utmp;
+#elif !defined(SVR4)
     struct utmp     utmp;
 #else
     struct utmpx     utmp;
@@ -1016,8 +1020,13 @@ updateutmp(username, ttyslotuse, ttyfd)
 	}
 	username = passwdent->pw_name;
     }
+#if defined(__FreeBSD__)
+    utmp.ut_user[0] = '\0';	/* Set incase *username is 0 */
+    (void) strncpy(utmp.ut_user, username, sizeof(utmp.ut_user));
+#else
     utmp.ut_name[0] = '\0';	/* Set incase *username is 0 */
     (void) strncpy(utmp.ut_name, username, sizeof(utmp.ut_name));
+#endif
     /*
      * Get line (tty) name
      */
@@ -1032,7 +1041,9 @@ updateutmp(username, ttyslotuse, ttyfd)
     /*
      * Get start time
      */
-#ifndef SVR4
+#if defined(__FreeBSD__)
+    (void) time((time_t *) (&utmp.ut_tv));
+#elif !defined(SVR4)
     (void) time((time_t *) (&utmp.ut_time));
 #else
     (void) time((time_t *) (&utmp.ut_tv));

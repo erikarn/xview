@@ -175,7 +175,7 @@ ttysw_text_event(textsw, event, arg, type)
      * again, this is the place to start looking.
      */
     if (ttysw->pending_remote != ttysw->remote) {
-#if !defined(__linux__) || defined(TIOCREMOTE)
+#if (!defined(__FreeBSD__) && !defined(__linux__)) || defined(TIOCREMOTE)
 	if (ioctl(ttysw->ttysw_pty, TIOCREMOTE, &ttysw->pending_remote) < 0)
 	    perror("ioctl: TIOCREMOTE");
 	else
@@ -484,6 +484,9 @@ ttysw_reset_column(ttysw)
 {
     Tty             tty_public = TTY_PUBLIC(ttysw);
 
+#if defined(__FreeBSD__)
+#warning TODO - figure out if this is doable
+#else
     /* BUG ALERT accessing field of termsw */
     if ((tty_gettabs(ttysw))
 	&& notify_get_output_func((Notify_client) (tty_public),
@@ -495,6 +498,7 @@ ttysw_reset_column(ttysw)
 		    ttysw, ttysw->ttysw_tty);
 	}
     }
+#endif
 }
 
 static void

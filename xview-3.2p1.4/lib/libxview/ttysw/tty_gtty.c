@@ -4,6 +4,8 @@ static  char sccsid[] = "@(#)tty_gtty.c 20.29 93/06/28 Copyr 1983 Sun Micro";
 #endif
 #endif
 
+/* XXX TODO adrian - fix the format strings here! */
+
 /*
  *	(c) Copyright 1989 Sun Microsystems, Inc. Sun design patents 
  *	pending in the U.S. and foreign countries. See LEGAL NOTICE 
@@ -63,7 +65,7 @@ static  char sccsid[] = "@(#)tty_gtty.c 20.29 93/06/28 Copyr 1983 Sun Micro";
 #define CEOL2 0
 #endif /* __linux__ && !CINTR */
 
-#ifdef __linux__
+#if defined(__linux__) || defined(__FreeBSD__)
 /* martin.buck@bigfoot.com */
 #ifndef CSWTC
 #define CSWTC 0
