@@ -132,7 +132,7 @@ static void draw_circle();
 static void paint_hands();
 static void paint_ticks();
 static void erase_second_hand();
-static void enable_timer();
+static void enable_timer(unsigned long clnt, int v1, int v2, int v3, int v4);
 
 static Notify_value clock_resize_proc();
 static Notify_value clock_repaint_proc();
@@ -141,17 +141,12 @@ static void analog_repaint();
 static void icon_repaint();
 static void dig_repaint();
 static void dig_resize_proc();
-static void backup_values();
 static void show_props();
 static Notify_value timer_expired ();
 static Notify_value analog_timer_expired();
 static Notify_value icon_timer_expired();
 static Notify_value dig_timer_expired();
 static int min (int a, int b);
-static int seconds_on();
-static int date_on();
-static int armwidth();
-
 typedef enum {digital, analog} Face;
 
 /*	Clock Options.  BAK values are used when property sheet is reset	*/
@@ -211,16 +206,23 @@ typedef struct clckObject {
 	Menu			menu;
 	} ClockObject, *Clock;
 
+static int seconds_on(Options o);
+static int date_on(Options o);
+static int armwidth();
+static int update_slots (Clock c);
+static int build_numbers (Clock c);
+static void backup_values(Options o);
+
 Server_image	handspr;
 Server_image	spotpr;
 Server_image	dotspr;
-Server_image	tempr = NULL;
+Server_image	tempr = XV_NULL;
 Server_image	iconpr;
 Server_image	iconhandspr;
 Server_image	icondotspr;
 Server_image	iconspotpr;
 Server_image	icontempr;
-int		key;		/* squirrled away for KEY_DATA */
+caddr_t		key;		/* squirrled away for KEY_DATA */
 int		lastw;
 int		lasth;
 
@@ -371,20 +373,23 @@ canvas_interpose(pw, event, arg, type)
 	int id;
 
 	/*print_event(pw, event);   */
-	rc = notify_next_event_func (pw, event, arg, type);
+	rc = notify_next_event_func ((Xv_opaque)pw, (Notify_event)event, arg, type);
 	id = event_action(event);
 	
-	c = (Clock) xv_get(pw, XV_KEY_DATA, key, 0);
+	c = (Clock) xv_get((Xv_opaque)pw, XV_KEY_DATA, key, 0);
 	switch(id) {
 	case WIN_REPAINT:
 		(void)clock_repaint_proc(c->canvas, pw, NULL);
 		break;
 	case WIN_RESIZE:  /* pw doesn't get WIN_RESIZE; more horse shit */
-		(void)clock_resize_proc(pw, (int)xv_get(pw, XV_WIDTH, 0), (int)xv_get(pw, XV_HEIGHT, 0));
+		(void)clock_resize_proc((Xv_opaque)pw,
+		    (int)xv_get((Xv_opaque)pw, XV_WIDTH, 0),
+		    (int)xv_get((Xv_opaque)pw, XV_HEIGHT, 0));
 		break;
 	case ACTION_MENU:
 		if (event_is_down(event)) {
-			menu_show((Menu) xv_get(pw, WIN_MENU, 0), pw, event, 0);
+			menu_show((Menu) xv_get((Xv_opaque)pw, WIN_MENU, 0),
+			    (Xv_window)pw, event, 0);
 /*			menu_show(c->menu, c->canvas, event, 0);   */
 /*			xv_set(c->menu, XV_SHOW, TRUE, 0);	   */
 		}
@@ -406,13 +411,13 @@ frame_interpose (frame, event, arg, type)
 	Notify_value rc;
 	Clock c;
 
-	rc = notify_next_event_func (frame, event, arg, type);
+	rc = notify_next_event_func (frame, (Notify_event) event, arg, type);
 	if (event_action(event) == ACTION_CLOSE) {
 		c = (Clock) xv_get (frame, XV_KEY_DATA, key, 0);
 		w = (int) xv_get (c->canvas, XV_WIDTH, 0);
 		h = (int) xv_get (c->canvas, XV_HEIGHT, 0);
 		centerX=0; centerY=0;
-		pw_write(c->pw, 0, 0, w, h, PIX_CLR, 0, 0, 0);
+		pw_write((Xv_opaque)c->pw, 0, 0, w, h, PIX_CLR, 0, 0, 0);
 		init_images(c, 64, 64);
 		icon_repaint(c->icon, c->iconpw, NULL);
 	}
@@ -437,7 +442,7 @@ icon_interpose (icon, event, arg, type)
 	Notify_value rc;
 	Clock c;
 
-	rc = notify_next_event_func(icon, event, arg, type);
+	rc = notify_next_event_func(icon, (Notify_event)event, arg, type);
 	c = (Clock) xv_get(icon, XV_KEY_DATA, key, 0);
 
 	if (event_action(event) == WIN_REPAINT) {
@@ -460,7 +465,7 @@ clock_repaint_proc (canvas, pw, area)
 	c = (Clock) xv_get (canvas, XV_KEY_DATA, key, 0);
 	w = (int) xv_get (canvas, XV_WIDTH, 0);
 	h = (int) xv_get (canvas, XV_HEIGHT, 0);
-	pw_write (pw, 0, 0, w, h, PIX_CLR, 0, 0, 0);
+	pw_write ((Xv_opaque) pw, 0, 0, w, h, PIX_CLR, 0, 0, 0);
 	switch (c->options->face) {
 	case analog:
 		analog_repaint (canvas, pw, area);
@@ -472,15 +477,11 @@ clock_repaint_proc (canvas, pw, area)
 	return(NOTIFY_DONE);
 }
 
-
-
 static Server_image
-make_image (w, h, kd) 
-	int w, h;
-	caddr_t kd;
+make_image (int w, int h, caddr_t kd)
 {
 	Server_image i;
-	i = (Server_image) xv_create (NULL, SERVER_IMAGE,
+	i = (Server_image) xv_create (XV_NULL, SERVER_IMAGE,
 		XV_WIDTH, w,
 		XV_HEIGHT, h,
 		SERVER_IMAGE_DEPTH, 1,
@@ -539,7 +540,7 @@ clock_resize_proc (canvas, width, height)
 
 	if (initializing) {
 		initializing = 0;
-		return;
+		return 0;
 	}
 	c	= (Clock) xv_get (canvas, XV_KEY_DATA, key, 0);
 	cwidth	= (int) xv_get (canvas, XV_WIDTH, 0);
@@ -547,7 +548,7 @@ clock_resize_proc (canvas, width, height)
 	d	= c-> display;
 	smaller	= min(cwidth,cheight);
 
-	pw_write(c->pw, 0, 0, cwidth, cheight, PIX_CLR, 0, 0, 0);
+	pw_write((Xv_opaque) c->pw, 0, 0, cwidth, cheight, PIX_CLR, 0, 0, 0);
 	switch (c->options->face) {
 		case digital:
 		if (cwidth < MIN_DIG_WIDTH) {
@@ -620,7 +621,7 @@ init_numbers ()
 }
 
 static void
-draw_line(pr, offset, x1,y1,x2,y2,color)
+draw_line(Xv_opaque pr, int offset, int x1, int y1, int x2, int y2, int color)
 {
 	pw_vector(pr,x1+offset,y1+offset,
 		x2+offset,y2+offset,PIX_SRC,color);
@@ -661,7 +662,7 @@ paint_ticks (pw, radius, spotpr)
 	int arm_width = armwidth (radius);
 
 	for (i=0; i<12; i++)
-	pw_write (pw,  
+	pw_write ((Xv_opaque)pw,
 		cs[i*30] * 20 * radius/2400+radius-arm_width/4,
 		sn[i*30] * 20 * radius/2400+radius-arm_width/4,
 		arm_width+1,
@@ -697,8 +698,7 @@ draw_circle (pr, r)
 }
 	
 static void
-erase_hand (c, x1, y1, x2, y2, x3, y3, angle, diameter)
-        Clock c;
+erase_hand (Clock c, int x1, int y1, int x2, int y2, int x3, int y3, int angle, int diameter)
 {
         int     nptarr[1];
         struct pr_pos   vlist[3];
@@ -723,13 +723,13 @@ erase_hand (c, x1, y1, x2, y2, x3, y3, angle, diameter)
         vlist[2].x = xx3;
         vlist[2].y = yy3;
 
-        pw_polygon_2(pw, 0, 0, 1, nptarr, vlist, PIX_CLR,
+        pw_polygon_2((struct pixwin *)pw, 0, 0, 1, nptarr, vlist, PIX_CLR,
                 0, 0, 0);
-        pw_vector(pw, vlist[0].x, vlist[0].y, vlist[1].x, vlist[1].y,
+        pw_vector((Xv_opaque)pw, vlist[0].x, vlist[0].y, vlist[1].x, vlist[1].y,
                 PIX_CLR, 1);
-        pw_vector(pw, vlist[0].x, vlist[0].y, vlist[2].x, vlist[2].y,
+        pw_vector((Xv_opaque)pw, vlist[0].x, vlist[0].y, vlist[2].x, vlist[2].y,
                 PIX_CLR, 1);
-        pw_vector(pw, vlist[1].x, vlist[1].y, vlist[2].x, vlist[2].y,
+        pw_vector((Xv_opaque)pw, vlist[1].x, vlist[1].y, vlist[2].x, vlist[2].y,
                 PIX_CLR, 1);
 }
 
@@ -748,7 +748,7 @@ erase_hands (c)
         pw      = c->pw;
         w       = d->hands.width;
         angle1  = d->hands.angle1;
-        if (angle1==-1) return;
+        if (angle1==-1) return 0;
         angle2  = d->hands.angle2;
 
         fromrim = (FROMRIM*w)/128;
@@ -779,8 +779,7 @@ erase_hands (c)
 
 	
 static void
-paint_hand (pr, x1, y1, x2, y2, x3, y3, angle, diameter)
-        Server_image pr;
+paint_hand (Server_image pr, int x1, int y1, int x2, int y2, int x3, int y3, int angle, int diameter)
 {
         int     nptarr[1];
         struct pr_pos   vlist[3];
@@ -803,8 +802,8 @@ paint_hand (pr, x1, y1, x2, y2, x3, y3, angle, diameter)
         vlist[2].x = xx3;
         vlist[2].y = yy3;
  
-        pw_polygon_2(pr, 0, 0, 1, nptarr, vlist, PIX_SRC,
-            gray_patch, 0, 0);
+        pw_polygon_2((struct pixwin *) pr, 0, 0, 1, nptarr, vlist, PIX_SRC,
+            (struct pixrect *) gray_patch, 0, 0);
         pw_vector(pr, vlist[0].x, vlist[0].y, vlist[1].x, vlist[1].y,
             PIX_SET, 1);
         pw_vector(pr, vlist[0].x, vlist[0].y, vlist[2].x, vlist[2].y,
@@ -863,7 +862,7 @@ erase_date (c)
         Clock c;
 {
 	xv_set(c->frame, FRAME_LABEL, "", 0);
-	date_buf[0] = NULL;
+	date_buf[0] = 0;
 }
 
 
@@ -913,7 +912,7 @@ erase_second_hand (c)
 	y1 = d->secondhand.lastSecY;
 	x2 = d->secondhand.lastSecX1;
 	y2 = d->secondhand.lastSecY1;
-	if (x1 != -1) pw_vector (pw, x1, y1, x2, y2, PIX_SRC ^ PIX_DST, 1); 
+	if (x1 != -1) pw_vector ((Xv_opaque)pw, x1, y1, x2, y2, PIX_SRC ^ PIX_DST, 1); 
 }
 	
 static void
@@ -945,8 +944,8 @@ paint_second_hand (c)
 	}
 	else {
 		pw = c->pw;
-		width = (int)xv_get (pw, XV_WIDTH, 0);
-		height = (int)xv_get (pw, XV_HEIGHT, 0);
+		width = (int)xv_get ((Xv_opaque) pw, XV_WIDTH, 0);
+		height = (int)xv_get ((Xv_opaque) pw, XV_HEIGHT, 0);
 		diameter= (int)xv_get(handspr, XV_WIDTH, 0);
 		/*fprintf(stderr, "w=%d, h=%d, di=%d\n", width, height, diameter);*/
 	}
@@ -964,19 +963,12 @@ paint_second_hand (c)
 	d->secondhand.lastSecY1 = centerY+y;
 
 	/*fprintf(stderr, "centerX=%d, centerY=%d\n", centerX, centerY);*/
-	pw_vector (pw, width/2, height/2,
+	pw_vector ((Xv_opaque) pw, width/2, height/2,
 		centerX+x, centerY+y, PIX_SRC ^ PIX_DST, 1);
 }
 	
 static Notify_value
-timer_expired (me, which) 
-/* Alpha compatibility, mbuck@debian.org */
-#if 0
-	Notify_value	me;
-#else
-	Frame		me;
-#endif
-	int		which;
+timer_expired (Notify_value me, int which) 
 {
 	int		closed;
 	Clock		c;
@@ -1036,7 +1028,7 @@ analog_repaint (canvas, pw, area)
 		tm-> tm_hour*30 + tm-> tm_min/2, prw);
 	pw_write (handspr, 0, 0, prw, prh, PIX_SRC | PIX_DST, dotspr, 0, 0);  
 	center (w, h, &centerX, &centerY, prw, prh);
-	pw_write (pw, centerX, centerY, prw, prh, PIX_SRC, handspr, 0, 0);
+	pw_write ((Xv_opaque) pw, centerX, centerY, prw, prh, PIX_SRC, handspr, 0, 0);
 	if (seconds_on (c->options)) paint_second_hand(c);
 /*	c->display->secondhand.lastSecX = -1;  */
 }
@@ -1178,13 +1170,13 @@ paint_dig_seconds (c, tm)
 	xv_get(d-> font, FONT_STRING_DIMS, "f", &fontSize);
 	y_coord		= ((int) xv_get (canvas, XV_HEIGHT, 0)-fontHeight)/2;
 
-	pw_text (pw, d-> slots[5], 
+	pw_text ((Xv_opaque) pw, d-> slots[5], 
 		fontSize.height + y_coord, 
 		PIX_SRC,
 		font, 
 		nums[tm-> tm_sec]
 		);
-	pw_text (pw, d-> slots[5],
+	pw_text ((Xv_opaque) pw, d-> slots[5],
 		(2*fontSize.height) + y_coord + 3,   /* 3 = fudge factor */
 		PIX_SRC,
 		font,
@@ -1222,32 +1214,32 @@ dig_repaint (canvas, pw, area)
 		tm-> tm_hour = 12;
 	
 	if (majorHour[tm-> tm_hour] == 1)
-		pw_write (pw, d-> slots[0],
+		pw_write ((Xv_opaque) pw, d-> slots[0],
 			y_coord, fontWidth, 
                  	fontHeight, PIX_SRC, 
                   	d-> images[1],
 		  	0, 0);
 	else
-          	pw_write (pw, d-> slots[0],
+          	pw_write ((Xv_opaque) pw, d-> slots[0],
 		  	y_coord, fontWidth, 
                   	fontHeight, PIX_SRC,
                   	d-> images[11],
 		  	0, 0);
 		
-	pw_write (pw, d-> slots[1],
+	pw_write ((Xv_opaque) pw, d-> slots[1],
 		y_coord, fontWidth, 
 		fontHeight, PIX_SRC,
 		d-> images[minorHour[tm-> tm_hour]],
 		0, 0);
-	pw_write (pw, d-> slots[2],
+	pw_write ((Xv_opaque) pw, d-> slots[2],
 		y_coord, fontWidth, 
 		fontHeight, PIX_SRC, 
 		d-> images[10], 0, 0);
-	pw_write (pw, d-> slots[3],
+	pw_write ((Xv_opaque) pw, d-> slots[3],
 		y_coord, fontWidth, 
 		fontHeight, PIX_SRC,
 		d-> images[tm-> tm_min/10], 0, 0);
-	pw_write (pw, d-> slots[4],
+	pw_write ((Xv_opaque) pw, d-> slots[4],
 		y_coord, fontWidth, 
 		fontHeight, PIX_SRC,
 		d-> images[tm-> tm_min % 10], 0, 0);
@@ -1333,7 +1325,8 @@ clock_apply (item, event)
 	Panel_item item;
 	Event *event;
 {
-	int w, h, now;
+	time_t now;
+	int w, h;
 	struct tm *tm;
 	Clock c		= (Clock) xv_get (item, XV_KEY_DATA, key, 0);
 	ClockDisplay d	= c-> display;
@@ -1357,7 +1350,7 @@ clock_apply (item, event)
 		if (face_changed(o)) {
 			w = (int) xv_get (c->canvas, XV_WIDTH, 0);
 			h = (int) xv_get (c->canvas, XV_HEIGHT, 0);
-			pw_write(c->pw, 0, 0, w, h, PIX_CLR, 0, 0, 0);
+			pw_write((Xv_opaque) c->pw, 0, 0, w, h, PIX_CLR, 0, 0, 0);
 		}
 		if (seconds_changed(o)) {
 			switch (o-> face) {
@@ -1366,7 +1359,7 @@ clock_apply (item, event)
 					enable_timer(c->frame, 0, 1, 0, 1);
 				}
 				else {
-					pw_write(c->pw, d->slots[5], d->y_coord, d->fontWidth, 
+					pw_write((Xv_opaque) c->pw, d->slots[5], d->y_coord, d->fontWidth, 
                                 		5000, PIX_CLR, 0, 0, 0);
 					enable_timer (c->frame, 0, 60-tm->tm_sec, 0, 60);
 					dig_repaint(c->canvas, c->pw, NULL); 
@@ -1390,12 +1383,12 @@ clock_apply (item, event)
 			}
 			backup_values(o);
 			xv_set(o->frame, XV_SHOW, FALSE, 0);
-			return;
+			return 0;
 		}
 		backup_values(o);
 		clock_repaint_proc (c->canvas, c->pw, NULL); 
 		xv_set(o->frame, XV_SHOW, FALSE, 0);
-		return;
+		return 0;
 	}
 	clock_repaint_proc (c->canvas, c->pw, NULL); 
 	backup_values(o);
@@ -1431,7 +1424,7 @@ layout_options (o)
 	Pixfont *pf = (Pixfont *) xv_get (o->panel, XV_FONT, 0);
 	
 	str	= (char *) xv_get (o-> faceStr, PANEL_LABEL_STRING, 0);
-	xv_get(pf, FONT_STRING_DIMS, str, &size);
+	xv_get((Xv_opaque) pf, FONT_STRING_DIMS, str, &size);
 	xv_set (o-> faceStr, 
 		XV_X, wd - size.width,	
 		XV_Y, xv_row (o-> panel, 1),
@@ -1441,7 +1434,7 @@ layout_options (o)
 		XV_Y, xv_row (o-> panel, 1),
 		0);
 	str	= (char *) xv_get (o-> displayStr, PANEL_LABEL_STRING, 0);
-	xv_get(pf, FONT_STRING_DIMS, str, &size);
+	xv_get((Xv_opaque) pf, FONT_STRING_DIMS, str, &size);
 	xv_set (o-> displayStr,
 		XV_X, wd - size.width,
 		XV_Y, xv_row (o->panel, 2),
@@ -1470,8 +1463,7 @@ layout_options (o)
 }
 		 
 static int
-digital_on (o)
-	Options o;
+digital_on (Options o)
 {
 	int v;
 	if (o==NULL) return (0);
@@ -1479,8 +1471,7 @@ digital_on (o)
 }
 
 static int
-seconds_on (o)
-	Options o;
+seconds_on (Options o)
 {
 	if (o==NULL) return (0);
 	return (o-> seconds);
@@ -1489,8 +1480,7 @@ seconds_on (o)
 
 
 static int
-date_on (o)
-	Options o;
+date_on (Options o)
 {
 	int v;
 	if (o==NULL) return (0);
@@ -1498,8 +1488,7 @@ date_on (o)
 }
 
 static void
-init_options (c)
-	Clock c;
+init_options (Clock c)
 {
 	int wd=40;
 	Options o;
@@ -1585,13 +1574,13 @@ init_options (c)
 	window_fit (o-> panel);  
 	window_fit (o-> frame);
 #ifndef NO_LIB_DESKSET
-	ds_position_popup(c->frame, o->frame, DS_POPUP_LOR);
+	/* adrian - wtf? */
+//	ds_position_popup(c->frame, o->frame, DS_POPUP_LOR);
 #endif /* NO_LIB_DESKSET */
 }
 
 static void
-backup_values (o)
-	Options o;
+backup_values (Options o)
 {
 	if (o==NULL) return;
 	o-> faceBAK		= o-> face;
@@ -1600,8 +1589,7 @@ backup_values (o)
 }
 
 static void
-show_props (m, mi) 
-	Menu m; Menu_item mi;
+show_props (Menu m, Menu_item mi) 
 {
 	Clock c = (Clock) xv_get (m, XV_KEY_DATA, key, 0);
 	Options o;
@@ -1618,7 +1606,7 @@ show_props (m, mi)
 }
 
 static void
-enable_timer (clnt, v1, v2, v3, v4)
+enable_timer (unsigned long clnt, int v1, int v2, int v3, int v4)
 {
 	timer.it_value.tv_usec		= v1;
 	timer.it_value.tv_sec		= v2; 
@@ -1630,7 +1618,7 @@ enable_timer (clnt, v1, v2, v3, v4)
 }
 
 static void
-disable_timer (clnt)
+disable_timer (unsigned long clnt)
 {
 	timer.it_value.tv_usec		= 0;
 	timer.it_value.tv_sec		= 0; 
@@ -1643,8 +1631,7 @@ disable_timer (clnt)
 	
 
 static void
-init_icon (c)
-	Clock c;
+init_icon (Clock c)
 {
 	int w		= 64;
 	int h		= 64;
@@ -1655,7 +1642,7 @@ init_icon (c)
 	iconhandspr	= make_image (w, h, c);
 	iconspotpr	= make_image (dotsize,  dotsize,  c);
 	
-	c->icon = (Icon) xv_create (NULL, ICON, 
+	c->icon = (Icon) xv_create (XV_NULL, ICON, 
 		ICON_IMAGE, iconpr,
 /*		WIN_REPAINT, icon_repaint,   */
 		XV_KEY_DATA, key, c,
@@ -1676,7 +1663,8 @@ init_icon (c)
 
 	/*	init round tick marks		*/
 	draw_circle (iconspotpr, armwidth(w)/8);
-	paint_ticks (icondotspr, w/2, iconspotpr);
+	/* XXX TODO: conversion macro? */
+	paint_ticks ((Pixwin *)icondotspr, w/2, iconspotpr);
 	/* icon_repaint (c->icon, c->iconpw, NULL);  */
 }
 
@@ -1694,12 +1682,12 @@ init_display (c)
         d->hands.width = -1;
 	d-> fontHeight	= MIN_FONT_HEIGHT;
 	d-> fontWidth	= MIN_FONT_WIDTH;	
-	d-> font = (Xv_Font) xv_create (NULL, FONT, 
+	d-> font = (Xv_Font) xv_create (XV_NULL, FONT, 
 		FONT_FAMILY, FONT_FAMILY_LUCIDA,
 		FONT_SIZE, 10,
 		0);
 	if (d->font==NULL) {
-		d->font = (Xv_Font) xv_create (NULL, FONT, 
+		d->font = (Xv_Font) xv_create (XV_NULL, FONT, 
 			FONT_NAME, "fixed",
 			FONT_SIZE, 10,
 			0);
@@ -1736,7 +1724,7 @@ init_clck (argc, argv)
 	Clock clck	= (Clock) malloc (sizeof (ClockObject)); 	
 	clck-> display	= (ClockDisplay) malloc (sizeof (DisplayInfo));
 	clck-> options	= (Options) malloc (sizeof (ClockOptions));
-	key		= xv_unique_key();
+	key		= (caddr_t) xv_unique_key();
 
 
 	clock_usersetsize = FALSE;
@@ -1795,15 +1783,15 @@ init_clck (argc, argv)
 		XV_SHOW, TRUE,
 		XV_HELP_DATA, "clock:DisplayCanvas",
 		0);					
-	clck-> pw = (Pixwin *)
+	clck-> pw = (Pixwin *) /* XXX just make Xv_window? */
 		 xv_get (clck-> canvas, CANVAS_NTH_PAINT_WINDOW, 0);       
-	(void)xv_set(clck->pw, 
+	(void)xv_set((Xv_opaque)clck->pw, 
 		WIN_CONSUME_KBD_EVENTS, KEY_LEFT(3), WIN_MOUSE_BUTTONS, 0,
 		XV_KEY_DATA, key, clck,
 		WIN_MENU, clck->menu,
 		WIN_BIT_GRAVITY, ForgetGravity,  /* horse shit */
 		0);
-	notify_interpose_event_func(clck->pw, canvas_interpose, 0); 
+	notify_interpose_event_func((Xv_opaque) clck->pw, canvas_interpose, 0); 
 	init_images (clck, (int) xv_get (clck->canvas, XV_WIDTH, 0),
 		(int) xv_get (clck->canvas, XV_HEIGHT, 0));
 	now = time (0);
@@ -1850,7 +1838,7 @@ init_clck (argc, argv)
 	if (seconds_on (clck-> options))
 		enable_timer (clck-> frame, 0, 2, 0, 1);
 	else {
-		timer_expired(clck->frame, NULL);
+		timer_expired(clck->frame, 0);
 		enable_timer (clck-> frame, 0, 60-tm->tm_sec, 0, 60);
 	}
 	if (date_on(clck->options)) {
@@ -1862,12 +1850,12 @@ init_clck (argc, argv)
 }
 
 
-update_slots (c)
-	Clock c;
+static int
+update_slots (Clock c)
 {
 	int i, spacing, startAt, fontWidth, windowWidth;
 
-	if (c==NULL) return;
+	if (c==NULL) return 0;
 	fontWidth	= c-> display-> fontWidth;
 	windowWidth	= (int) xv_get (c->canvas, XV_WIDTH, 0);
 	spacing		= (1.0/8.0) * fontWidth;
@@ -1878,13 +1866,13 @@ update_slots (c)
 }
 
 
-build_numbers (c)
-	Clock c;
+static int
+build_numbers (Clock c)
 {
 	int i, width, height,  nbnds = 1, npts[1], npts2[1];
 	ClockDisplay d;
 
-	if (c==NULL) return;
+	if (c==NULL) return 0;
 	npts[0]		= 4;
 	npts2[0]	= 6;
 	d		= c-> display;
@@ -1892,10 +1880,10 @@ build_numbers (c)
 	height		= d-> fontHeight;
 
 	for (i = 0; i < 12; i++)  {
-		if (d-> images[i] != NULL)
+		if (d-> images[i] != XV_NULL)
 		(void) xv_destroy (d-> images[i]);
 		d-> images[i] = 
-		  (Server_image) xv_create (NULL, SERVER_IMAGE,
+		  (Server_image) xv_create (XV_NULL, SERVER_IMAGE,
 			XV_WIDTH, width,
 			XV_HEIGHT, height,
 			SERVER_IMAGE_DEPTH, 1,
@@ -1907,178 +1895,179 @@ build_numbers (c)
 	for (i = 0; i < 11; i++)
 		switch (i) {
 		case 0: 
-	          pw_polygon_2 (d-> images[i],
+		  /* [adrian] sigh why's the API want Server_Image but these are pixwin * ptrs? */
+	          pw_polygon_2 ((struct pixwin *) d->images[i],
 				0, 0, nbnds, npts, workingFont[0], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[1], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[2], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[3], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[4], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[5], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 1:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[6], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[7], PIX_SET,
 				NULLPR, 0, 0);
 		  break; 
 		case 2:
-	          pw_polygon_2 (d-> images[i],
+	          pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[8], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[2], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[9], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[3], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts2, workingFont[14], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 3:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[8], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[2], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[4], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[10], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts2, workingFont[14], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 4:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[1], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[2], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[4], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts2, workingFont[14], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 5:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[11], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[1], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[4], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[5], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts2, workingFont[14], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 6:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[11], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[1], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[3], PIX_SET,
 				NULLPR, 0, 0);
 
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[4], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[5], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts2, workingFont[14], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 7:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[8], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[2], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[4], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 8:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[0], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[1], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[2], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[3], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[4], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[5], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts2, workingFont[14], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 9:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[0], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[1], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[2], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[4], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[5], PIX_SET,
 				NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts2, workingFont[14], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
 		case 10:
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[12], PIX_SET,
 			        NULLPR, 0, 0);
-		  pw_polygon_2 (d-> images[i],
+		  pw_polygon_2 ((struct pixwin *) d-> images[i],
 				0, 0, nbnds, npts, workingFont[13], PIX_SET,
 				NULLPR, 0, 0);
 		  break;
