@@ -1096,7 +1096,7 @@ flist_update_list( private, rows, num_rows )
 	    attrs[1] = (Attr_attribute) start_at;
 	    attrs[2] = (Attr_attribute) row_vals;
 	    attrs[3] = (Attr_attribute) num;
-	    attrs[4] = NULL;
+	    attrs[4] = XV_ATTR_NULL;
 	    (void) (* plist_set)(public, (Attr_avlist) attrs);
 	    start_at += FLIST_INSERT_ROWS;
 	    num = 0;
@@ -1115,7 +1115,7 @@ flist_update_list( private, rows, num_rows )
 	attrs[0] = PANEL_LIST_DELETE_ROWS;
 	attrs[1] = (Attr_attribute) num_rows;
 	attrs[2] = (Attr_attribute) (rows_in_list - num_rows);
-	attrs[3] = NULL;
+	attrs[3] = XV_NULL;
 	(void) (* plist_set)(public, (Attr_avlist) attrs);
     }
 
@@ -1126,7 +1126,7 @@ flist_update_list( private, rows, num_rows )
     if ( private->f.show_dir ) {
 	attrs[0] = PANEL_LIST_TITLE;
 	attrs[1] = (Attr_attribute) private->directory;
-	attrs[2] = NULL;
+	attrs[2] = XV_NULL;
 	(void) (* plist_set)(public, (Attr_avlist) attrs);
     }
 
@@ -1147,7 +1147,22 @@ flist_update_list( private, rows, num_rows )
 
 /****************************************************************************/
 
-#ifndef __linux__
+#if defined(__FreeBSD__)
+
+/* TODO: Do nothing; figure out regexp later */
+
+static void
+flist_compile_regex(File_list_private *private)
+{
+}
+
+static int
+flist_match_regex(char *s, File_list_private *private)
+{
+	return (0);
+}
+
+#elif !defined(__linux__)
 /*
  * Front end to regexp(3).
  *

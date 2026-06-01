@@ -698,7 +698,7 @@ num_textitem_scroll_itimer_func( item, which )
     Event		event;
  
     if (dp->btn_state & OLGX_INACTIVE)
-        return;
+        return 0;
  
     if (dp->btn_state & UP_SELECTED)
     {

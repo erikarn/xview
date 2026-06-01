@@ -88,6 +88,9 @@ static char     sccsid[] = "@(#)es_file.c 20.49 93/06/28";
 #ifdef SVR4
 #include <stdlib.h>
 #include <dirent.h>
+#elif defined(__FreeBSD__)
+#include <stdlib.h>
+#include <dirent.h>
 #else
 #include <sys/dir.h>
 #endif /* SVR4 */
@@ -98,6 +101,9 @@ static char     sccsid[] = "@(#)es_file.c 20.49 93/06/28";
 #include <sys/file.h>
 #include <stdio.h>
 #ifdef __linux__
+#include <unistd.h>
+#endif
+#if defined(__FreeBSD__)
 #include <unistd.h>
 #endif
 #include <xview/pkg.h>
@@ -112,7 +118,7 @@ static char     sccsid[] = "@(#)es_file.c 20.49 93/06/28";
 #include <xview_private/txt_18impl.h>
 
 
-#if defined(__linux__) && defined(__GLIBC__)
+#if defined(__FreeBSD__) || (defined(__linux__) && defined(__GLIBC__))
 /* martin.buck@bigfoot.com */
 #include <errno.h>
 #else
@@ -235,7 +241,7 @@ es_file_append_error(error_buf, file_name, status)
     static int init_msg = 0;
 
     if (error_buf == 0)
-	return;			/* Caller is fouled up. */
+	return 0;			/* Caller is fouled up. */
 
     if (! init_msg)  {
 #ifdef OW_I18N
@@ -265,7 +271,7 @@ es_file_append_error(error_buf, file_name, status)
 		       XV_MSG("INTERNAL error for file '%s', status is %ld"),
 #endif
 		       file_name, status);
-	return;
+	return 0;
     }
     switch (ES_BASE_STATUS(status)) {
       case ES_SUCCESS:
@@ -326,6 +332,7 @@ Default:
 	(void) sprintf(first_free_in_buf, file_name_only_msgs[msg_index],
 		       file_name);
     }
+    return 1;
 }
 
 Pkg_private     Es_handle

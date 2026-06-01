@@ -26,6 +26,9 @@ static char     sccsid[] = "@(#)xv_win_lp.c 1.11 93/06/28";
 #include <xview/frame.h>
 #include <xview/server.h>
 
+/* XXX TODO: why's this needed */
+#define NULL 0
+
 static Frame		xv_loop_frame = (Frame)NULL;
 static Xv_opaque	xv_return;
 
@@ -48,7 +51,7 @@ printf("save_loop_frame = %lx\n", (unsigned long)save_loop_frame);
 */
 
     if (!frame)  {
-        xv_error(NULL,
+        xv_error(XV_NULL,
             ERROR_STRING, 
             XV_MSG("xv_window_loop() : NULL frame passed."),
             NULL);
@@ -100,7 +103,7 @@ printf("save_loop_frame = %lx\n", (unsigned long)save_loop_frame);
     if (!display)  {
         display = (Display *)xv_get(xv_default_server, XV_DISPLAY);
         if (!display)  {
-            xv_error(NULL,
+            xv_error(XV_NULL,
                 ERROR_STRING, 
                 XV_MSG("xv_window_loop() : Cannot get handle to display"),
             NULL);

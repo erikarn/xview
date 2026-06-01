@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 lib_LTLIBRARIES = libolgx.la libxview.la
+SUBDIRS = libolgx libxview
 
 # Install headers
 olgxincludedir = $(includedir)/olgx

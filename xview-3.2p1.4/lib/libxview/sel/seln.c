@@ -4,6 +4,8 @@ static char     sccsid[] = "@(#)seln.c 20.19 93/06/28";
 #endif
 #endif
 
+/* XXX TODO: adrian - fix all the format string issues here! */
+
 /*
  *	(c) Copyright 1989 Sun Microsystems, Inc. Sun design patents 
  *	pending in the U.S. and foreign countries. See LEGAL NOTICE 
@@ -53,7 +55,7 @@ Open:
 #ifdef SUNVIEW1			/******* BUG ************/
 	(void) werror(-1, window);
 #endif
-	return;
+	return 0;
     }
     /* Make so everyone can access */
     (void) fchmod(fileno(file), 0666);
@@ -65,6 +67,7 @@ Open:
     (void) win_unlockdata(window);
 }
 
+int
 selection_get(sel_read, window)
     int             (*sel_read) ();
     Xv_object       window;
@@ -80,14 +83,14 @@ selection_get(sel_read, window)
     if ((file = fopen(selection_filename(), "r")) == NULL) {
 	(void) win_unlockdata(window);
 	if (errno == ENOENT)
-	    return;		/* No selection available */
+	    return 0;	/* No selection available */
 	(void) fprintf(stderr, 
 		XV_MSG("%s would not open\n"), 
 		selection_filename());
 #ifdef SUNVIEW1			/******* BUG ************/
 	(void) werror(-1, window);
 #endif
-	return;
+	return 0;
     }
     if ((c = getc(file)) == EOF) {
 	goto Cleanup;		/* Selection has been cleared */
@@ -110,8 +113,10 @@ selection_get(sel_read, window)
 Cleanup:
     (void) fclose(file);
     (void) win_unlockdata(window);
+    return 1;
 }
 
+int
 selection_clear(window)
     Xv_object       window;
 {
@@ -126,10 +131,11 @@ selection_clear(window)
 #ifdef SUNVIEW1			/******* BUG ************/
 	(void) werror(-1, window);
 #endif
-	return;
+	return 0;
     }
     (void) fclose(file);
     (void) win_unlockdata(window);
+    return 1;
 }
 
 char           *

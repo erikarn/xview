@@ -18,6 +18,9 @@ static char     sccsid[] = "@(#)p_drop.c 1.22 93/06/28";
 #include <xview/server.h>
 #include <xview/svrimage.h>
 
+/* XXX why's this needed */
+#define NULL (void *) 0
+
 #define DROP_PRIVATE(item) \
 	XV_PRIVATE(Drop_info, Xv_panel_drop, item)
 
@@ -590,7 +593,7 @@ drop_paint_value(ip, dp)
     Item_info	   *ip;
     Drop_info	   *dp;
 {
-    Server_image    glyph = NULL;
+    Server_image    glyph = XV_NULL;
     Xv_Drawable_info *info;
     Panel_info	   *panel = ip->panel;
     Xv_Window	    pw;

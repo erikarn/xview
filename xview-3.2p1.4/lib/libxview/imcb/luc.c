@@ -156,7 +156,7 @@ lookup_choices_start(ic, client_data, cb_data)
     }
 
     if ((info = luc_info_create(client_data)) == NULL) {
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING,
 		 XV_MSG("luc: out of memory"),
 		 0);
@@ -216,7 +216,7 @@ lookup_choices_start(ic, client_data, cb_data)
 
 
 err_return:     /* xv-object creation failure */
-    xv_error( NULL,
+    xv_error(XV_NULL,
 	ERROR_STRING,
 	XV_MSG("luc: failed to create xv_object"),
 	0 );
@@ -1375,7 +1375,7 @@ luc_get_frame(dpy, cb_data)
 		    (void) sprintf(buf,
 		        XV_MSG("luc: font(%s) couldn't find, use default"),
 			luc_defaults.font_name);
-		    xv_error(NULL, ERROR_STRING, buf, NULL);
+		    xv_error(XV_NULL, ERROR_STRING, buf, NULL);
 		}
 	}
 	if (lfi->xv_font == NULL)

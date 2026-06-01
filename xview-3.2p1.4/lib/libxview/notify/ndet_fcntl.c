@@ -15,6 +15,7 @@ static char     sccsid[] = "@(#)ndet_fcntl.c 20.13 93/06/28 Copyr 1985 Sun Micro
  * fds managing.
  */
 
+#if 0
 #include <xview_private/ntfy.h>
 #include <xview_private/ndet.h>
 #include <signal.h>
@@ -22,24 +23,22 @@ static char     sccsid[] = "@(#)ndet_fcntl.c 20.13 93/06/28 Copyr 1985 Sun Micro
 #ifdef SVR4
 #include <sys/file.h>
 #endif /* SVR4 */
-#ifdef __linux__
+#if defined(__linux__) || defined(__FreeBSD__)
 #include <stdarg.h>
 #endif
 
-int
-#ifndef __linux__
+/* TODO: this whole thing needs to be rethought out */
+
 #ifdef SVR4
 xv_fcntl(fd, cmd, arg)
-#else
-fcntl(fd, cmd, arg)
-#endif /* SVR4 */
     int             fd, cmd, arg;
 {
     fd_set          bit;
     int             res;
-#else /* __linux__ */
+#else /* __linux__ || FreeBSD */
 /* fcntl() is declared using variable args in linux */
-fcntl(int fd, int cmd, ...) {
+/* TODO: why's this even needed in 2026? */
+xv_fcntl(int fd, int cmd, ...) {
     fd_set          bit;
     int             res;
     va_list         args;
@@ -109,3 +108,5 @@ fcntl(int fd, int cmd, ...) {
     }
     return (res);
 }
+
+#endif

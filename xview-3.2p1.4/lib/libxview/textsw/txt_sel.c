@@ -143,7 +143,7 @@ textsw_normalize_internal(
     CHAR            newline_str[2];
     
     newline_str[0] = '\n';
-    newline_str[1] = NULL;
+    newline_str[1] = 0;
 
     if (flags & TXTSW_NI_NOT_IF_IN_VIEW) {
 	switch (ev_xy_in_view(view->e_view, first, &lt_index, &rect)) {
@@ -600,7 +600,7 @@ update_selection(view, ie)
 
     position = ev_resolve_xy(view->e_view, ie->ie_locx, ie->ie_locy);
     if (position == ES_INFINITY)
-	return;
+	return 0;
     sel_type = textsw_determine_selection_type(folio, TRUE);
     if (position == es_get_length(folio->views->esh)) {
 	/* Check for and handle case of empty textsw. */

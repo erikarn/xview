@@ -330,7 +330,7 @@ screen_get_cached_gc_list(screen, window)
 		FONT_SIZE, xv_get(std_font, FONT_SIZE),
 		0);
 	    if (bold_font == NULL) {
-		xv_error(NULL,
+		xv_error(XV_NULL,
 		    ERROR_STRING,
 		        XV_MSG("Unable to find bold font; using standard font"),
 		    ERROR_PKG, SCREEN,

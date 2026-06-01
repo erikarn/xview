@@ -14,7 +14,10 @@ static char     sccsid[] = "@(#)sys_read.c 20.13 93/06/28 Copyr 1985 Sun Micro";
  * Sys_read.c - Real system call to read.
  */
 
-#ifndef SVR4
+#if defined(__FreeBSD__)
+#include <sys/syscall.h>
+#include <unistd.h>
+#elif !defined(SVR4)
 #ifndef __linux__
 #include <syscall.h>
 #else
@@ -31,7 +34,9 @@ notify_read(fd, buf, nbytes)
     char           *buf;
     int             nbytes;
 {
-#ifndef __linux__
+#if defined(__FreeBSD__)
+    return syscall(SYS_read, fd, buf, (size_t) nbytes);
+#elif defined(__linux__)
     return (syscall(SYS_read, fd, buf, nbytes));
 #else
 #ifdef __GLIBC__

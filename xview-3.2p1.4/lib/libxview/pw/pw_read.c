@@ -40,7 +40,7 @@ xv_read(pr, x, y, width, height, op, window, sx, sy)
     } else if (PR_IS_SERVER_IMAGE(pr)) {
 	xv_rop((Xv_opaque)pr, x, y, width, height, op, (Pixrect *)window, sx, sy);
     } else {
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING,
 		     XV_MSG("xv_read: attempting to read into an invalid object"),
 		 0);

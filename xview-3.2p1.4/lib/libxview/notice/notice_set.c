@@ -146,7 +146,7 @@ notice_generic_set(notice, avlist, is_object)
                 if (!yes_button_seen) {
                     yes_button_seen = TRUE;
                 } else {
-                    (void) xv_error(NULL,
+                    (void) xv_error(XV_NULL,
                                     ERROR_STRING, 
 				    XV_MSG("Only one NOTICE_BUTTON_YES attr allowed. Attr ignored."),
 				    ERROR_PKG, NOTICE,
@@ -193,7 +193,7 @@ notice_generic_set(notice, avlist, is_object)
                 if (!no_button_seen) {
                     no_button_seen = TRUE;
                 } else {
-                    xv_error(NULL,
+                    xv_error(XV_NULL,
                              ERROR_STRING,
                     	     XV_MSG("Only one NOTICE_BUTTON_NO attr allowed. Attr ignored."),
 			     ERROR_PKG, NOTICE,
@@ -279,7 +279,7 @@ notice_generic_set(notice, avlist, is_object)
             if (!yes_button_seen) {
                 yes_button_seen = TRUE;
             } else {
-                (void) xv_error(NULL,
+                (void) xv_error(XV_NULL,
                             ERROR_STRING,
                             XV_MSG("Only one NOTICE_BUTTON_YES attr allowed. Attr ignored."),
                             ERROR_PKG, NOTICE,
@@ -334,7 +334,7 @@ notice_generic_set(notice, avlist, is_object)
             if (!no_button_seen) {
                 no_button_seen = TRUE;
             } else {
-                xv_error(NULL,
+                xv_error(XV_NULL,
                     ERROR_STRING,
                     XV_MSG("Only one NOTICE_BUTTON_NO attr allowed. Attr ignored."),
                     ERROR_PKG, NOTICE,
@@ -487,7 +487,7 @@ notice_generic_set(notice, avlist, is_object)
 		/*
 		 * End list with NULL
 		 */
-		busy_frames[count] = NULL;
+		busy_frames[count] = XV_ATTR_NULL;
 
 		notice->busy_frames = busy_frames;
 	    }

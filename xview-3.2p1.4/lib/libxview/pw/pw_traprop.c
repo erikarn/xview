@@ -27,7 +27,7 @@ pw_traprop(pw, dx, dy, trap, op, spr, sx, sy)
     struct pixrect *spr;
     int             sx, sy;
 {
-    xv_error(NULL,
+    xv_error(XV_NULL,
 	     ERROR_STRING, 
 	         XV_MSG("pw_traprop: not implemented"),
 	     0);

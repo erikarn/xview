@@ -13,7 +13,7 @@ static char     sccsid[] = "@(#)gettext.c 50.21 93/06/28";
 char * dgettext(char *, char *), *bindtextdomain();
 static char *_gettext();
 char *fgets(), *getenv();
-#if !defined(__linux__) || !defined(__GLIBC__)
+#if !defined(__FreeBSD__) && (!defined(__linux__) || !defined(__GLIBC__))
 caddr_t mmap();
 #endif
 

@@ -29,7 +29,7 @@
 #include <xview/base.h>
 #ifndef __linux__
 # ifdef SYSV_WAIT
-#  include <sys/rusage.h>
+//#  include <sys/rusage.h>
 # endif 
 #endif
 #ifdef SYSV_UCONTEXT

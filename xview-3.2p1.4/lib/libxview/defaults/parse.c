@@ -271,7 +271,7 @@ parse_int(in_file, error)
     (void) ungetchr(chr, in_file);
     if (error == NULL) {
 	if (have_error) {
-	    xv_error(NULL, XV_ERROR_NON_RECOVERABLE, XV_ERROR_INTERNAL,
+	    xv_error(XV_NULL, XV_ERROR_NON_RECOVERABLE, XV_ERROR_INTERNAL,
 		     XV_ERROR_STRING, "parse_int(): No integer", 0);
 	}
     } else

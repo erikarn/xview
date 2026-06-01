@@ -137,9 +137,10 @@ xv_stencil(window, dx, dy, width, height, op, stpr, stx, sty, spr, sx, sy)
 		     XV_DEFAULT_FG_BG);
     }
 
+    /* XXX Need a way to typecast into Xv_opaque */
     if (xv_stencil_internal(display, info, xv_xid(info), gc, dx, dy, width, height,
-			    stpr, stx, sty, spr, sx, sy, info) == XV_ERROR) {
-	xv_error(NULL,
+			    (Xv_opaque) stpr, stx, sty, (Xv_opaque) spr, sx, sy, info) == XV_ERROR) {
+	xv_error(XV_NULL,
 		 ERROR_STRING, 
 		 XV_MSG("xv_stencil: xv_stencil_internal failed"),
 		 0);

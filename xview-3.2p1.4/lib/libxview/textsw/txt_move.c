@@ -381,7 +381,7 @@ xv_do_move(view, ie)
 
     /* don't do anything if destination is within selection */
     if (pos >= first && pos <= last_plus_one)
-	return;
+	return 0;
 
     original_pos = pos;
 
@@ -425,7 +425,7 @@ xv_do_move(view, ie)
 	    /* reset selection to original span */
 	    textsw_set_selection_i18n(textsw,
 				      pos + 1, pos + sel_len, EV_SEL_PRIMARY);
-	    return;
+	    return 0;
 	}
     } else {
 	if (buf[0] == ' ') {
@@ -439,7 +439,7 @@ xv_do_move(view, ie)
 				      pos, pos + sel_len - 1, EV_SEL_PRIMARY);
 	    /* correct insertion point */
 	    xv_set(textsw, TEXTSW_INSERTION_POINT_I18N, pos + sel_len - 1, 0);
-	    return;
+	    return 0;
 	}
     }
     if (buf[1] == '.' ||
@@ -455,13 +455,13 @@ xv_do_move(view, ie)
 	/* reset selection to original span */
 	textsw_set_selection_i18n(textsw,
 				  pos + 1, pos + sel_len, EV_SEL_PRIMARY);
-	return;
+	return 0;
     } else {
 	/* don't add any spaces */
 	textsw_insert_i18n(textsw, sel, sel_len);
 	/* reset selection to original span */
 	textsw_set_selection_i18n(textsw, pos, pos + sel_len, EV_SEL_PRIMARY);
-	return;
+	return 0;
     }
 }
 
@@ -491,7 +491,7 @@ textsw_do_duplicate(view, ie)
 	    /* reset selection to original span */
 	    textsw_set_selection_i18n(textsw, position + 1,
 				      position + STRLEN(buf), EV_SEL_PRIMARY);
-	    return;
+	    return 0;
 	}
     } else {
 	xv_get(textsw, TEXTSW_CONTENTS_I18N, position - 1, buf, 1);
@@ -506,7 +506,7 @@ textsw_do_duplicate(view, ie)
 				position + STRLEN(buf) - 1, EV_SEL_PRIMARY);
 	    xv_set(textsw, TEXTSW_INSERTION_POINT_I18N,
 		   position + STRLEN(buf) - 1, 0);
-	    return;
+	    return 0;
 	}
     }
 
@@ -522,7 +522,7 @@ textsw_do_duplicate(view, ie)
 	/* reset selection to original span */
 	textsw_set_selection_i18n(textsw, position + 1,
 				  position + STRLEN(buf), EV_SEL_PRIMARY);
-	return;
+	return 0;
     } else {
 	/* don't add any spaces */
 	textsw_get_selection_as_string(folio, EV_SEL_PRIMARY, buf, 1024);
@@ -530,7 +530,7 @@ textsw_do_duplicate(view, ie)
 	/* reset selection to original span */
 	textsw_set_selection_i18n(textsw, position,
 				  position + STRLEN(buf), EV_SEL_PRIMARY);
-	return;
+	return 0;
     }
 }
 
@@ -707,7 +707,7 @@ DndConvertProc(dnd, type, data, length, format)
 	xv_destroy_safe(dnd);
 	*format = 32;
 	*length = 0;
-	*data = NULL;
+	*data = XV_NULL;
         *type = (Atom)xv_get(server, SERVER_ATOM, "NULL");
         return(True);
     } else if (*type == (Atom)xv_get(server, SERVER_ATOM, "DELETE")) {
@@ -732,7 +732,7 @@ DndConvertProc(dnd, type, data, length, format)
 	}
         *format = 32;
         *length = 0;
-        *data = NULL;
+        *data = XV_NULL;
         *type = (Atom)xv_get(server, SERVER_ATOM, "NULL");
         return(True);
     } else if (*type == (Atom)xv_get(server, SERVER_ATOM,
@@ -815,7 +815,7 @@ textsw_do_remote_drag_copy_move(view, ie, is_copy)
 	if (insert >= ro_bdry)
 	    pos = insert;
 	else
-	    return;
+	    return 0;
     }
 
     if (!dnd_data_key)
@@ -827,7 +827,7 @@ textsw_do_remote_drag_copy_move(view, ie, is_copy)
 			  NULL);
     if (dnd_decode_drop(sel, ie) == XV_ERROR) {
         xv_destroy(sel);
-	return;
+	return 0;
     }
 	/* If the source and the dest is the same process, see if the
 	 * drop happened within the primary selection, in which case we
@@ -839,7 +839,7 @@ textsw_do_remote_drag_copy_move(view, ie, is_copy)
         dnd_done(sel);
 	xv_destroy(sel);
 	textsw_read_only_msg(folio,event_x(ie), event_y(ie));
-	return;
+	return 0;
     }
 
     if (dnd_is_local(ie)) {
@@ -863,7 +863,7 @@ textsw_do_remote_drag_copy_move(view, ie, is_copy)
 	if (pos >= first && pos < last_plus_one) {
 	    dnd_done(sel);
     	    ev_set(view->e_view, EV_CHAIN_DELAY_UPDATE, FALSE, 0);
-	    return;
+	    return 0;
 	}
     }
 	/* If this is a move operation, see if the source is read only. */
@@ -884,7 +884,7 @@ textsw_do_remote_drag_copy_move(view, ie, is_copy)
 	if (is_read_only)
 	    xv_free(is_read_only);
 	dnd_done(sel);
-	return;
+	return 0;
     }
 
     string = (char *)xv_get(sel, XV_KEY_DATA, dnd_data_key);

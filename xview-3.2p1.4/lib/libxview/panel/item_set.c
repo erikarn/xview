@@ -727,12 +727,12 @@ fix_positions(ip)
 }
 
 
-Pkg_private
+Pkg_private int
 panel_fix_label_position(ip)
     register Item_info *ip;
 {
     if (label_fixed(ip))
-	return;
+	return 1;
 
     /* compute the label position as before the value. */
     switch (ip->layout) {
@@ -752,6 +752,7 @@ panel_fix_label_position(ip)
 	    ip->label_rect.r_top -= ip->label_rect.r_height + LABEL_Y_GAP;
 	break;
     }
+    return 1;
 }
 
 

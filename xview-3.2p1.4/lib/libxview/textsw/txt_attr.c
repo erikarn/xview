@@ -22,6 +22,9 @@ static char     sccsid[] = "@(#)txt_attr.c 20.127 93/04/28";
 #ifdef SVR4
 #include <dirent.h>
 #include <string.h>
+#elif defined(__FreeBSD__)
+#include <dirent.h>
+#include <string.h>
 #else
 #include <sys/dir.h>
 #endif /* SVR4 */
@@ -320,7 +323,7 @@ textsw_set_internal(textsw, view, attrs, is_folio)
 			textsw_setup_scrollbar(view->scrollbar);
 			view->state &= ~TXTSW_SCROLLBAR_DISABLED;
 		    } else {
-			view->scrollbar = NULL;
+			view->scrollbar = XV_NULL;
 			view->state |= TXTSW_SCROLLBAR_DISABLED;
 		    }
 		    /*

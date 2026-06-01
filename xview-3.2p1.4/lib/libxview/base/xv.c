@@ -57,7 +57,7 @@ void *xv_alloc_save_ret;
 
 void xv_alloc_error()
 {
-   xv_error(NULL,
+   xv_error(XV_NULL,
             ERROR_LAYER, ERROR_SYSTEM,
             ERROR_STRING, "call to alloc function returned NULL pointer",
             0);
@@ -72,7 +72,7 @@ void *xv_calloc( num, size )
       return ptr;
    else
    {
-      xv_error(NULL,
+      xv_error(XV_NULL,
                ERROR_LAYER, ERROR_SYSTEM,
                ERROR_STRING, "call to calloc function returned NULL pointer",
                0);
@@ -238,7 +238,7 @@ xv_find_avlist(parent, pkg, avlist)
 {
     register Xv_pkg *find_pkg;
     Attr_avlist     attrs;
-    Xv_object       object = NULL;
+    Xv_object       object = XV_NULL;
     int             auto_create = TRUE, auto_create_seen = FALSE;
 
     for (attrs = (Attr_avlist) avlist;
@@ -374,7 +374,7 @@ xv_create_avlist(parent, pkg, avlist)
     /*
      * Flatten out XV_USE_DB lists first
      */
-    avlist_used = attr_customize((Xv_object)NULL, orig_pkg, instance_name, parent, 
+    avlist_used = attr_customize(XV_NULL, orig_pkg, instance_name, parent, 
 				avlist_copy, ATTR_STANDARD_SIZE, avlist);
 
     /*
@@ -400,7 +400,7 @@ xv_create_avlist(parent, pkg, avlist)
 	    ccom_object->pkg = ccom_object->pkg->parent_pkg;
 	    (void) xv_destroy_status(object, DESTROY_CLEANUP);
 	}
-	object = NULL;
+	object = XV_NULL;
     } else {
 	/*
 	 * Pass the avlist back to object to allow "normal" xv_set processing
@@ -428,7 +428,7 @@ xv_create_avlist(parent, pkg, avlist)
 
 		  default:
 		    (void) xv_destroy_status(object, DESTROY_CLEANUP);
-		    return (NULL);
+		    return (XV_NULL);
 		}
 	    }
 	}
@@ -452,8 +452,8 @@ va_dcl
     Attr_attribute	flat_avlist[ATTR_STANDARD_SIZE];
     va_list         args;
 
-    if (object == NULL) {
-	xv_error(NULL,
+    if (object == XV_NULL) {
+	xv_error(XV_NULL,
 	    ERROR_SEVERITY, ERROR_NON_RECOVERABLE,
 	    ERROR_STRING,
 		XV_MSG("NULL pointer passed to xv_set"),
@@ -543,7 +543,7 @@ va_dcl
 
     XV_OBJECT_TO_STANDARD(passed_object, "xv_get", object);
     if (!object)
-	return (Xv_opaque) 0;
+	return (Xv_opaque) XV_NULL;
 
     /*
      * Execute the get procs youngest to oldest (client-visible pkg to base
@@ -559,7 +559,8 @@ va_dcl
 #if (__GLIBC__ > 2) || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 1)
 	    __va_copy(args, args_save);
 #else
-	    args = args_save;
+	    va_copy(args, args_save);
+	    //args = args_save;
 #endif	    
 	    result = generic_get(object, &status, (Attr_attribute) attr, args);
 	    va_end(args);
@@ -582,7 +583,8 @@ va_dcl
 #if (__GLIBC__ > 2) || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 1)
 	__va_copy(args, args_save);
 #else
-        args = args_save;
+	va_copy(args, args_save);
+        //args = args_save;
 #endif	
 
 	/* ask the object to handle the get */
@@ -835,7 +837,7 @@ xv_check_bad_attr(pkg, attr)
 	 || pkg == XV_GENERIC_OBJECT
 #endif
 	) && !ATTR_CONSUMED(attr)) {
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_BAD_ATTR, attr,
 		 0);
 	return XV_OK;

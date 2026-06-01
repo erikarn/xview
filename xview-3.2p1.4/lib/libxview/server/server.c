@@ -472,7 +472,7 @@ server_init(parent, server_public, avlist)
         if (home = getenv("HOME"))
 	    (void) strcpy(filename, home);
         else
-	    filename[0] = NULL;
+	    filename[0] = 0;
         (void) strcat(filename, "/.Xdefaults");
         server->db = XrmGetFileDatabase(filename);
     }
@@ -1563,7 +1563,7 @@ server_init_atoms(server_public)
      */
     atom = XInternAtom(server->xdisplay, "JOURNAL_SYNC", TRUE);
     if (atom == BadValue || atom == BadAlloc) {
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_SEVERITY, ERROR_NON_RECOVERABLE, 
 		 ERROR_STRING, 
 		 XV_MSG("Can't create SERVER_JOURNAL_ATOM atom"),
@@ -1855,7 +1855,7 @@ static void
 server_warning(msg)
     char	*msg;
 {
-    xv_error(NULL,
+    xv_error(XV_NULL,
 	     ERROR_STRING,	msg,
 	     ERROR_PKG,		SERVER,
 	     NULL);

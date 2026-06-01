@@ -11,11 +11,19 @@ static char     sccsid[] = "@(#)sys_fcntl.c 20.13 93/06/28 Copyr 1985 Sun Micro"
  */
 
 /*
+ * TODO: disable this for now; it's an SVR4 workaround for
+ * fnctl() availability/support which we don't need in 2026.
+ */
+
+#if 0
+/*
  * Sys_fcntl.c - Real system call to fcntl.
  */
 
 #ifndef SVR4
-#ifndef __linux__
+#if defined(__FreeBSD__)
+/* XXX TODO: what the heck is this thing trying to do? */
+#elif !defined(__linux__)
 #include <syscall.h>
 #else
 #include "linux_select.h"
@@ -39,3 +47,5 @@ notify_fcntl(fd, cmd, arg)
 #endif
 #endif
 }
+
+#endif

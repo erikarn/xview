@@ -10,12 +10,16 @@ static char     sccsid[] = "@(#)fmbs_set.c 1.44 93/06/28";
  *	file for terms of the license.
  */
 
+
 #include <X11/Xlib.h>
 #include <xview_private/fm_impl.h>
 #include <xview_private/frame_base.h>
 #include <xview_private/draw_impl.h>
 #include <xview_private/wmgr_decor.h>
 #include <xview/server.h>
+
+/* XXX TODO: why's this needed specifically here? */
+#define NULL 0
 
 Pkg_private     Xv_opaque
 frame_base_set_avlist(frame_public, avlist)

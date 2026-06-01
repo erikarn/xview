@@ -20,6 +20,9 @@ static char     sccsid[] = "@(#)frame_help.c 1.27 93/06/28";
 
 #include <X11/Xatom.h>
 
+/* XXX why's this needed? */
+#define NULL 0
+
 #if defined(WITH_3X_LIBC) || defined(vax)
 /* 3.x - 4.0 libc transition code; old (pre-4.0) code must define the symbol */
 #define jcsetpgrp(p)  setpgrp((p),(p))

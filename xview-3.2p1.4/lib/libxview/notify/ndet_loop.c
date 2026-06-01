@@ -19,7 +19,7 @@ static char     sccsid[] = "@(#)ndet_loop.c 20.36 93/06/28 Copyr 1985 Sun Micro"
 #include <xview_private/ndet.h>
 #include <xview_private/nint.h>
 #include <xview_private/ndis.h>	/* For ndis_dispatch */
-#ifndef __linux__
+#if !defined(__linux__) && !defined(__FreeBSD__)
 #ifndef SVR4
 #include <syscall.h>
 #else /* SVR4 */
@@ -233,7 +233,10 @@ notify_start()
 	     * select, not ON THE WAY into select).
 	     */
 #ifndef SVR4
-#ifndef __linux__
+#if defined(__FreeBSD__)
+	nfds = select(FD_SETSIZE, &ibits, &obits, &ebits,
+		 (sigisempty(&ndet_sigs_received)) ? timer : &ndet_polling_tv);
+#elif !defined(__linux__)
 	    nfds = syscall(SYS_select,
 			   FD_SETSIZE, &ibits, &obits, &ebits,
 		 (sigisempty(&ndet_sigs_received)) ? timer : &ndet_polling_tv);
@@ -414,7 +417,7 @@ ndet_fig_fd_change()
     FD_ZERO(&ndet_obits);
     FD_ZERO(&ndet_ebits);
     sigdelset( &ndet_sigs_auto, SIGIO );
-#ifndef __linux__
+#if !defined(__linux__) && !defined(__FreeBSD__)
     sigdelset( &ndet_sigs_auto, SIGURG );
 #endif
     /* Recompute all bits */
@@ -426,7 +429,7 @@ ndet_fig_fd_change()
 				    ndet_fd_change, NTFY_ENUM_DATA_NULL);
     /* Toggle notifier auto signal catching if situation changed */
     ndet_toggle_auto(&sigs_tmp, SIGIO);
-#ifndef __linux__
+#if !defined(__linux__) && !defined(__FreeBSD__)
     ndet_toggle_auto(&sigs_tmp, SIGURG);
 #endif
 }
@@ -1048,7 +1051,7 @@ notify_get_signal_code()
     return (ndet_signal_code);
 }
 
-#if !defined(SVR4) && !defined(__linux__)
+#if !defined(SVR4) && !defined(__linux__) && !defined(__FreeBSD__)
 extern struct sigcontext *
 #else /* SVR4 */
 extern ucontext_t *

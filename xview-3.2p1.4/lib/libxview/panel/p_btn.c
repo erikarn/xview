@@ -205,7 +205,7 @@ btn_begin_preview(item_public, event)
 	    image_string(&image) = NULL;
 /* Alpha compatibility, mbuck@debian.org */
 #if 1
-	    label = (char *)"";
+	    label = (Xv_opaque) (char *)""; // TODO: something to cast a pointer to a Xv_opaque?
 #else
 	    label = "";
 #endif
@@ -592,7 +592,7 @@ generate_menu(menu)
 		 XV_MSG("begin_preview: menu's gen_proc failed to generate a menu"),
 		     ERROR_PKG, PANEL,
 		     0);
-	    return (NULL);
+	    return (XV_NULL);
 	}
 	return (gen_menu);
     } else

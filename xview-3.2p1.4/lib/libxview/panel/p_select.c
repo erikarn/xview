@@ -357,7 +357,7 @@ panel_default_event(p_public, event, arg)
 }
 
 
-Sv1_public
+Sv1_public int
 panel_handle_event(client_object, event)
     Panel_item      client_object;	/* could be a Panel */
     Event          *event;
@@ -365,17 +365,18 @@ panel_handle_event(client_object, event)
     Item_info      *object = ITEM_PRIVATE(client_object);
 
     if (!object || !object->ops.panel_op_handle_event)
-	return;
+	return 0;
 
     /* this flag can only be set for panel items */
     if ( post_events(object) )
 	notify_post_event(client_object, (Notify_event)event, NOTIFY_IMMEDIATE);
     else
 	(*object->ops.panel_op_handle_event) (client_object, event);
+    return 1;
 }
 
 
-Sv1_public
+Sv1_public int
 panel_begin_preview(client_object, event)
     Panel_item      client_object;	/* could be a Panel */
     Event          *event;
@@ -383,14 +384,15 @@ panel_begin_preview(client_object, event)
     Item_info      *object = ITEM_PRIVATE(client_object);
 
     if (!object)
-	return;
+	return 0;
 
     if (object->ops.panel_op_begin_preview)
 	(*object->ops.panel_op_begin_preview) (client_object, event);
+    return 1;
 }
 
 
-Sv1_public
+Sv1_public int
 panel_update_preview(client_object, event)
     Panel_item      client_object;	/* could be a Panel */
     Event          *event;
@@ -398,14 +400,15 @@ panel_update_preview(client_object, event)
     Item_info      *object = ITEM_PRIVATE(client_object);
 
     if (!object)
-	return;
+	return 0;
 
     if (object->ops.panel_op_update_preview)
 	(*object->ops.panel_op_update_preview) (client_object, event);
+   return 1;
 }
 
 
-Sv1_public
+Sv1_public int
 panel_accept_preview(client_object, event)
     Panel_item      client_object;	/* could be a Panel */
     Event          *event;
@@ -414,14 +417,14 @@ panel_accept_preview(client_object, event)
     Panel_info     *panel;
 
     if (!object)
-	return;
+	return 0;
 
     panel_item_destroy_flag = 0;
     if (object->ops.panel_op_accept_preview) {
 	(*object->ops.panel_op_accept_preview) (client_object, event);
 	if (panel_item_destroy_flag == 2) {
 	    panel_item_destroy_flag = 0;
-	    return;
+	    return 0;
 	}
     }
     panel_item_destroy_flag = 0;
@@ -431,10 +434,11 @@ panel_accept_preview(client_object, event)
     else
 	panel = PANEL_PRIVATE(client_object);
     panel->current = NULL;
+    return 1;
 }
 
 
-Sv1_public
+Sv1_public int
 panel_cancel_preview(client_object, event)
     Panel_item      client_object;	/* could be a Panel */
     Event          *event;
@@ -443,7 +447,7 @@ panel_cancel_preview(client_object, event)
     Panel_info     *panel;
 
     if (!object)
-	return;
+	return 0;
 
     if (object->ops.panel_op_cancel_preview)
 	(*object->ops.panel_op_cancel_preview) (client_object, event);
@@ -453,10 +457,11 @@ panel_cancel_preview(client_object, event)
     else
 	panel = PANEL_PRIVATE(client_object);
     panel->current = NULL;
+    return 1;
 }
 
 
-Sv1_public
+Sv1_public int
 panel_accept_menu(client_object, event)
     Panel_item      client_object;	/* could be a Panel */
     Event          *event;
@@ -465,7 +470,7 @@ panel_accept_menu(client_object, event)
     Panel_info     *panel;
 
     if (!object)
-	return;
+	return 0;
 
     if (event_is_down(event)) {
 	if (object->ops.panel_op_accept_menu)
@@ -477,10 +482,11 @@ panel_accept_menu(client_object, event)
 	    panel = PANEL_PRIVATE(client_object);
 	panel->current = NULL;
     }
+    return 1;
 }
 
 
-Sv1_public
+Sv1_public int
 panel_accept_key(client_object, event)
     Panel_item      client_object;	/* could be a Panel */
     Event          *event;
@@ -488,14 +494,15 @@ panel_accept_key(client_object, event)
     Item_info      *object = ITEM_PRIVATE(client_object);
 
     if (!object)
-	return;
+	return 0;
 
     if (object->ops.panel_op_accept_key)
 	(*object->ops.panel_op_accept_key) (client_object, event);
+    return 1;
 }
 
 
-Sv1_public
+Sv1_public int
 panel_cancel(client_object, event)
     Panel_item      client_object;	/* could be a Panel */
     Event          *event;
@@ -503,11 +510,12 @@ panel_cancel(client_object, event)
     Event           cancel_event;
 
     if (!client_object)
-	return;
+	return 0;
 
     cancel_event = *event;
     cancel_event.action = PANEL_EVENT_CANCEL;
     (void) panel_handle_event(client_object, &cancel_event);
+    return 1;
 }
 
 

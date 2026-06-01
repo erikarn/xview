@@ -68,7 +68,7 @@ Window     xid;
 	sel->atomList = xv_sel_find_atom_list( dpy, xid );
 	sel->dpy = dpy;
 	sel->selection = selection;
-	sel->xid = NULL;
+	sel->xid = 0;
 	sel->status = 0;
 	(void)XSaveContext( dpy, (Window)selection, selCtx, (caddr_t)sel );
     }
@@ -117,7 +117,7 @@ Window   win;
     /* Wait for the PropertyNotify */
     arg = PropertyNotify;
     if ( !xv_sel_block_for_event( dpy, &event, 3 , xv_sel_predicate, (char *) &arg ) ) {
-	xv_error(NULL,
+	xv_error(XV_NULL,
                  ERROR_STRING,XV_MSG("xv_sel_get_last_event_time: Unable to get the last event time"),
 	         ERROR_PKG,SELECTION,
                  0);
@@ -967,9 +967,9 @@ Atom     selection;
     
     do {
 	if ( infoPtr->selection == selection ) {
-	    infoPtr->selection = NULL;
-	    infoPtr->owner = NULL;	    
-	    infoPtr->clientType = NULL;
+	    infoPtr->selection = None; // 0
+	    infoPtr->owner = None; // 0
+	    infoPtr->clientType = 0;
 	    return;
 	}
 	if ( infoPtr->next == NULL )

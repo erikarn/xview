@@ -53,18 +53,28 @@
  * the macro SUNOS41. This has to be fixed later to accomodate non-SUNOS41 and
  * non-SVR4 systems.
  */
-#if !defined(SUNOS41) && !defined(__linux__)
+#if !defined(SUNOS41) && !defined(__linux__) && !defined(__FreeBSD__)
 #define XV_OS_SVR4
 #define XV_USE_TTCOMPAT
 #define SYSV_WAIT 
 #define SYSV_UCONTEXT 
 #define XV_USE_XVFCNTL 
 #elif defined(__linux__)
+/* Linux */
 #define XV_OS_SVR4
 #undef XV_USE_TTCOMPAT
 #define SYSV_UCONTEXT 
 #define SYSV_WAIT
 #define XV_USE_XVFCNTL 
+#elif defined(__FreeBSD__)
+/* FreeBSD */
+#define XV_OS_SVR4
+#undef XV_USE_TTCOMPAT
+#define SYSV_UCONTEXT 
+#define SYSV_WAIT
+#define XV_USE_XVFCNTL 
+#else
+#error undefined OS
 #endif
  
 /*
@@ -118,7 +128,7 @@ extern char *strdup();
 #define xv_free(s)		((void) free((char *)s))
 #define xv_strsave(s)		strcpy( (char *)xv_malloc(strlen(s)+1), (s) )
 
-#define XV_NULL			((Xv_opaque)NULL)
+#define XV_NULL			((Xv_opaque) 0)
 
 /*
  ***********************************************************************

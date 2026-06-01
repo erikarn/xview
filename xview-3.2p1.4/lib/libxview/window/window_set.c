@@ -688,7 +688,7 @@ window_set_avlist_tier2(win_public, attrs, error, new_rect, old_rect, win_attrs,
             } 
         } else {
 	    if (win->win_use_im) {
-                xv_error(NULL, ERROR_STRING,
+                xv_error(XV_NULL, ERROR_STRING,
                                     XV_MSG("Invalid IC: Unable to reset IC. "),
                                     ERROR_PKG, WINDOW,
                                     NULL);

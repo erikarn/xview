@@ -78,11 +78,11 @@ openwin_create_initial_view(owin)
     /* add scrollbars if we have seen them */
     if (owin->vsb_on_create) {
 	openwin_register_initial_sb(owin, new_view, owin->vsb_on_create, SCROLLBAR_VERTICAL);
-	owin->vsb_on_create = NULL;
+	owin->vsb_on_create = XV_NULL;
     }
     if (owin->hsb_on_create) {
 	openwin_register_initial_sb(owin, new_view, owin->hsb_on_create, SCROLLBAR_HORIZONTAL);
-	owin->hsb_on_create = NULL;
+	owin->hsb_on_create = XV_NULL;
     }
 }
 

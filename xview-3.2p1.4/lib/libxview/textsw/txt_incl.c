@@ -269,7 +269,7 @@ create_include_items(panel, view)
     char            current_dir_include_string[MAX_STR_LENGTH];
     int             dummy;
 
-    include_string[0] = NULL;
+    include_string[0] = 0;
     (void) textsw_get_selection(view, &dummy, &dummy, include_string,
 				MAX_STR_LENGTH);
 #if defined(SVR4) || defined(__linux__)

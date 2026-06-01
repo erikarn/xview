@@ -674,7 +674,7 @@ CHAR			*pos;
     /* if keysym already set, that's an error */
     if( avp->keysym ) {
 	avp->error = 1;
-	return;
+	return NULL;
     }
 
     /* look for 'raw' space or punctuation */

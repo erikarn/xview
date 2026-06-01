@@ -251,7 +251,7 @@ create_store_items(panel, view)
     int             dummy;
 
 
-    store_string[0] = NULL;
+    store_string[0] = 0;
     (void) textsw_get_selection(view, &dummy, &dummy, store_string, MAX_STR_LENGTH);
     (void) getcwd(current_dir_store_string, MAX_STR_LENGTH);
     store_panel_items[(int) DIR_STRING_ITEM] = panel_create_item(panel, PANEL_TEXT,

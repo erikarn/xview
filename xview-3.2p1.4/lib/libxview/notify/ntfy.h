@@ -15,7 +15,9 @@
 #ifndef	NTFY_DEFINED
 #define	NTFY_DEFINED
 
-#if defined(__linux__) && defined(__GLIBC__)
+#if defined(__FreeBSD__)
+#include <signal.h>
+#elif defined(__linux__) && defined(__GLIBC__)
 /* sigisemptyset gets prototyped in /usr/include/signal.h iff __USE_GNU is
  * defined. So we only prototype it ourselves if __USE_GNU isn't defined.
  * I'd prefer a cleaner solution, but I can't think of one at the moment :-(
@@ -138,6 +140,7 @@ typedef struct ntfy_condition {
 					   NTFY_EXCEPTION */
 		int	signal;		/* NTFY_*_SIGNAL */
 /* Alpha compatibility, mbuck@debian.org */
+/* XXX TODO: in 2026, everything is 64 bit, what the heck */
 #if defined(__alpha)
 		unsigned long an_u_int;
 #else
@@ -167,7 +170,7 @@ typedef struct ntfy_condition {
  */
 typedef	struct ntfy_wait3_data {
 	int	pid;			/* Process waiting for */
-#if !defined(SVR4) && !defined(__linux__)
+#if !defined(__FreeBSD__) && !defined(SVR4) && !defined(__linux__)
 	union	wait status;		/* Return value from wait3 */
 #else /* SVR4 */
 	int 	status;		/* Return value from wait3 */
@@ -209,6 +212,8 @@ extern	sigset_t ntfy_sigs_delayed;/* Bit mask of signals received while in
 #ifdef SVR4
 #define sigisempty(s)   (!(((s)->__sigbits[0]) | ((s)->__sigbits[1])   \
                         | ((s)->__sigbits[2]) | ((s)->__sigbits[3])))
+#elif defined(__FreeBSD__)
+#define sigisempty(s) SIGISEMPTY(s)
 #else
 #define sigisempty(s)   (!(*(s)))
 #endif

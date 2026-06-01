@@ -277,7 +277,7 @@ hist_menu_gen_proc( menu, op )
      * doesn't call the MENU_DONE_PROC if it generated a menu to
      * get the default value, but never showed it.  Is this a bug?
      */
-    hist_menu_done_proc( menu, NULL );
+    hist_menu_done_proc( menu, XV_NULL);
 
     /* tell History_list to put Menu_items into our Menu */
     if ( private->list )

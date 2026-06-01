@@ -181,7 +181,7 @@ xv_rop_internal(display, d, gc, x, y, width, height, src, xr, yr, dest_info)
 	      changes.fill_style = FillTiled;
 	      changes_mask |=  GCTile | GCFillStyle;
 	    } else {
-		xv_error(NULL,
+		xv_error(XV_NULL,
 			 ERROR_STRING,
 			     XV_MSG("xv_rop: can't handle drawables of different depth"),
 			 0);
@@ -195,7 +195,7 @@ xv_rop_internal(display, d, gc, x, y, width, height, src, xr, yr, dest_info)
 	    if (xv_depth(dest_info) == xv_depth(src_info)) {
 		XCopyArea(display, src_d, d, gc, xr, yr, width, height, x, y);
 	    } else {
-		xv_error(NULL,
+		xv_error(XV_NULL,
 			 ERROR_STRING,
 			     XV_MSG("xv_rop: Windows of different depth, can't rop"),
 			 0);
@@ -537,7 +537,7 @@ xv_rop(window, x, y, width, height, op, pr, xr, yr)
 
 	if (xv_rop_internal(display, d, gc, x, y, width, height,
 			    (Xv_opaque) pr, xr, yr, info) == XV_ERROR) {
-	    xv_error(NULL,
+	    xv_error(XV_NULL,
 		     ERROR_STRING, 
 		     XV_MSG("xv_rop: xv_rop_internal failed"),
 		     0);
@@ -641,7 +641,7 @@ xv_replrop(window, xw, yw, width, height, op, pr, xr, yr)
 		     XV_DEFAULT_FG_BG);
 	if (xv_replrop_internal(display, info, d, gc, xw, yw, width,
 				height, pr, xr, yr, info) == XV_ERROR) {
-	    xv_error(NULL,
+	    xv_error(XV_NULL,
 		     ERROR_STRING, 
 		     XV_MSG("xv_replrop: xv_replrop_internal failed"),
 		     0);

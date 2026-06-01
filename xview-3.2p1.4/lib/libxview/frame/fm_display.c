@@ -524,7 +524,7 @@ frame_kbd_done(frame_public, sw)
 }
 
 /* ARGSUSED */
-Pkg_private
+Pkg_private int
 frame_set_color(frame, fg, bg)
     Frame_class_info *frame;
     XColor *fg;
@@ -538,7 +538,7 @@ frame_set_color(frame, fg, bg)
 
     DRAWABLE_INFO_MACRO(frame_public, info);
     if (!fg && !bg) {
-	return;
+	return 0;
     }
 
     xcolors[0].red = bg->red;
@@ -568,4 +568,6 @@ frame_set_color(frame, fg, bg)
 
     if (cms != (Cms)NULL)
       xv_set(frame_public, WIN_CMS, cms, NULL);
+
+    return 1;
 }

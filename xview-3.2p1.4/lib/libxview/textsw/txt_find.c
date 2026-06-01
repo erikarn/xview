@@ -156,27 +156,28 @@ textsw_find_pattern(textsw, first, last_plus_one, buf, buf_len, flags)
 
     if (buf_len == 0) {
 	*first = ES_CANNOT_SET;
-	return;
+	return 0;
     }
     for (i = 0; i < 2; i++) {
 	ev_find_in_esh(esh, buf, buf_len, start_at, 1, flags,
 		       first, last_plus_one);
 	if (*first != ES_CANNOT_SET) {
-	    return;
+	    return 0;
 	}
 	if (flags & EV_FIND_BACKWARD) {
 	    Es_index        length = es_get_length(esh);
 	    if (start_at == length) {
-		return;
+		return 0;
 	    }
 	    start_at = length;
 	} else {
 	    if (start_at == 0) {
-		return;
+		return 0;
 	    }
 	    start_at = 0;
 	}
     }
+    return 1;
 }
 
 /* Caller must set *first to be position at which to start the search. */

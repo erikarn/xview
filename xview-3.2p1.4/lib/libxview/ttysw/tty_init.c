@@ -439,22 +439,11 @@ ttysw_add_FNDELAY(fd)
 {
     int             fdflags;
 
-#ifdef SVR4
-    if ((fdflags = xv_fcntl(fd, F_GETFL, 0)) == -1)
-#else
+    /* XXX deleted SVR4 / xv_fcntl for now */
     if ((fdflags = fcntl(fd, F_GETFL, 0)) == -1)
-#endif
 	return (-1);
-#if !defined(__linux__) || defined(FNDELAY)
-    fdflags |= FNDELAY;
-#else
     fdflags |= O_NONBLOCK;
-#endif
-#ifdef SVR4
-    if (xv_fcntl(fd, F_SETFL, fdflags) == -1)
-#else
     if (fcntl(fd, F_SETFL, fdflags) == -1)
-#endif
 	return (-1);
     return (0);
 }

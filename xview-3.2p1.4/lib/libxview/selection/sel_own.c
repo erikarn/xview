@@ -162,7 +162,7 @@ va_list	    valist;
 	if (ip->next) {
 	    return (Xv_opaque) SEL_ITEM_PUBLIC(ip->next);
 	} else {
-	    return NULL;
+	    return XV_NULL;
 	}
       case SEL_OWN:
 	return (Xv_opaque) sel_owner->own;

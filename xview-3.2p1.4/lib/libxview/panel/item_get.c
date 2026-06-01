@@ -183,7 +183,7 @@ item_get_attr(item_public, status, which_attr, valist)	/*ARGSUSED*/
       case PANEL_MENU_CHOICE_IMAGES:
       case PANEL_MENU_CHOICE_FONTS:
       case PANEL_MENU_CHOICE_VALUES:
-	return NULL;
+	return XV_NULL;
 #endif
 
       case PANEL_ACCEPT_KEYSTROKE:
@@ -197,7 +197,7 @@ item_get_attr(item_public, status, which_attr, valist)	/*ARGSUSED*/
 
       case XV_OWNER:
 	return ((Xv_opaque) (ip->panel != NULL) ? PANEL_PUBLIC(ip->panel) :
-		NULL);
+		XV_NULL);
 
       case PANEL_BUSY:
 	return (Xv_opaque) busy(ip);

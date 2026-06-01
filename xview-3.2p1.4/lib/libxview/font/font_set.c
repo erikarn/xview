@@ -56,7 +56,7 @@ font_set_avlist(font_public, avlist)
 		    sprintf(dummy, 
 		    XV_MSG("Font '%s' has overlapping characters;\n\
 character painting errors may occur."), font->name);
-		    xv_error(NULL,
+		    xv_error(XV_NULL,
 			     ERROR_STRING, dummy,
 			     ERROR_PKG, FONT,
 			     0);

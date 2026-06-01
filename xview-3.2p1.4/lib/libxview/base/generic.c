@@ -142,7 +142,7 @@ generic_create_instance_qlist(parent, instance_name)
     Xv_object       parent;
     char	    *instance_name;
 {
-    Xv_opaque       	parent_quarks = NULL, quarks;
+    Xv_opaque       	parent_quarks = 0, quarks; /* XXX TODO: better default for parent_quarks? */
     short		null_parent = FALSE;
 
     if (instance_name == NULL)  {
@@ -188,7 +188,7 @@ generic_set_avlist(object, avlist)
     Generic_node   *prev, *existing_node;
     int             ref_count;
     Generic_info	*generic = GEN_PRIVATE(object);
-    register Xv_opaque error_code = NULL;
+    register Xv_opaque error_code = 0; /* TODO: better error code default? */
 
     for (; *avlist; avlist = attr_next(avlist)) {
       /* The following check is done for performance reasons.  The check

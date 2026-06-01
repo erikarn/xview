@@ -240,7 +240,7 @@ textsw_get_match_symbol(buf, buf_len, match_buf, match_buf_len, direction)
 
     *match_buf_len = 0;
     *direction = EV_FIND_DEFAULT;
-    match_buf[0] = NULL;
+    match_buf[0] = 0;
 
     for (i = 0; i < NUM_OF_COL; i++) {
 	for (j = 0; j < MAX_SYMBOLS; j++) {
@@ -309,7 +309,7 @@ textsw_match_field(textsw, first, last_plus_one, symbol1, symbol1_len,
 
     if ((symbol1_len == 0) || (start_at == ES_CANNOT_SET)) {
 	*first = ES_CANNOT_SET;
-	return;
+	return 0;
     }
     if (symbol2_len == 0)
 	textsw_get_match_symbol(symbol1, symbol1_len,
@@ -317,7 +317,7 @@ textsw_match_field(textsw, first, last_plus_one, symbol1, symbol1_len,
 
     if ((symbol2_len == 0) || (symbol2_len != symbol1_len)) {
 	*first = ES_CANNOT_SET;
-	return;
+	return 0;
     }
     if ((direction == EV_FIND_BACKWARD) &&
 	(field_flag == TEXTSW_NOT_A_FIELD)) {
@@ -347,7 +347,7 @@ textsw_match_field(textsw, first, last_plus_one, symbol1, symbol1_len,
 	*last_plus_one = start_at;
 
     }
-
+    return 1;
 }
 
 Pkg_private int
@@ -447,7 +447,7 @@ textsw_match_selection_and_normalize(view, start_marker, field_flag)
 	if (str_length == MAX_STR_LENGTH)
 	    str_length--;
 
-	buf[str_length] = NULL;
+	buf[str_length] = 0;
 
 	if (field_flag == TEXTSW_NOT_A_FIELD) {
 	    if (str_length > ONE_FIELD_LENGTH) {

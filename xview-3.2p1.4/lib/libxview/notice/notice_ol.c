@@ -89,7 +89,7 @@ Bool		do_msg;
 Bool		do_butt;
 {
     if (notice->lock_screen)  {
-	return;
+	return 0;
     }
 
     /*
@@ -160,6 +160,7 @@ Bool		do_butt;
     }
 
     notice->need_layout = 0;
+    return 1;
 }
 
 /*
@@ -1058,7 +1059,7 @@ notice_handle   notice;
                                 NULL);
 
     if (font == NULL) {
-        xv_error(NULL,
+        xv_error(XV_NULL,
             ERROR_STRING,
                 XV_MSG("Unable to find \"fixed\" font. (Notice package)"),
         NULL);
@@ -1112,7 +1113,7 @@ notice_handle 	notice;
 	     * If all the above fails, return error code
 	     */
 	    if (!default_font) {
-	        xv_error(NULL,
+	        xv_error(XV_NULL,
 	                ERROR_STRING,
 	        XV_MSG("Unable to find \"fixed\" font."),
 	                 ERROR_PKG, NOTICE,

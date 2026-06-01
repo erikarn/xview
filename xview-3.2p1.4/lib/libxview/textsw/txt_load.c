@@ -517,7 +517,7 @@ create_load_items(panel, view)
     char            current_dir_load_string[MAX_STR_LENGTH];
     int             dummy;
 
-    load_string[0] = NULL;
+    load_string[0] = 0;
     (void) textsw_get_selection(view, &dummy, &dummy, load_string, MAX_STR_LENGTH);
  (void) getcwd(current_dir_load_string, MAX_STR_LENGTH); 
     load_panel_items[(int) DIR_STRING_ITEM] = panel_create_item(panel, PANEL_TEXT,

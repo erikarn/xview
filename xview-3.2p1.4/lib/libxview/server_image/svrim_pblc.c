@@ -67,7 +67,7 @@ server_image_create_internal(parent, server_image_public, avlist, offset_ptr)
 	(Xv_opaque) xv_alloc(Server_image_info);
 
     if (!(server_image = SERVER_IMAGE_PRIVATE(server_image_public))) {
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING, 
 		 XV_MSG("Server image alloc failed"),
 		 ERROR_PKG, SERVER_IMAGE,
@@ -128,7 +128,7 @@ server_image_create_internal(parent, server_image_public, avlist, offset_ptr)
 			free( ct_file );
 #endif /* OW_I18N */
 		if (status != BitmapSuccess) {
-		    xv_error(NULL,
+		    xv_error(XV_NULL,
 			ERROR_STRING, 
 			XV_MSG("SERVER_IMAGE_BITMAP_FILE: Server image creation failed"),
 			ERROR_PKG, SERVER_IMAGE,
@@ -219,7 +219,7 @@ server_image_set_internal(server_image_public, avlist)
 
 	      	    if (XGetGeometry(display, (Drawable)attrs[1], &root, &x, &y,
 			&width, &height, &border_width, &depth) == 0) { 
-		        xv_error(NULL,
+		        xv_error(XV_NULL,
 		      	    ERROR_STRING,
 		      	        XV_MSG("SERVER_IMAGE_PIXMAP: Unable to get geometry"),
 		      	    ERROR_PKG, SERVER_IMAGE,
@@ -277,7 +277,7 @@ server_image_set_internal(server_image_public, avlist)
 		    sprintf(error, 
 			XV_MSG("Colormap segment %s not found"), 
 			(char *) attrs[1]);
-		    xv_error(NULL,
+		    xv_error(XV_NULL,
 			     ERROR_STRING, error,
 			     ERROR_PKG, SERVER_IMAGE,
 			     0);
@@ -318,7 +318,7 @@ server_image_set_internal(server_image_public, avlist)
 		XCreatePixmap(display,
 		    xv_get(xv_get(screen, XV_ROOT), XV_XID),
 		    rpr->pr_size.x, rpr->pr_size.y, rpr->pr_depth))) {
-	    		xv_error(NULL,
+	    		xv_error(XV_NULL,
 		     	    ERROR_STRING,
 			    XV_MSG("Server Image creation failed"),
 		     	    ERROR_PKG, SERVER_IMAGE,

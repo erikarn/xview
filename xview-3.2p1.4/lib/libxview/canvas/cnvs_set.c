@@ -31,7 +31,7 @@ canvas_set_avlist(canvas_public, avlist)
     int             width = 0;
     int             height = 0;
     int             vsb_set = 0, hsb_set = 0;
-    Scrollbar       vsb = NULL, hsb = NULL;
+    Scrollbar       vsb = XV_NULL, hsb = XV_NULL;
     short           new_paint_size = FALSE;
     short           recheck_paint_size = FALSE;
     int             ok = TRUE;

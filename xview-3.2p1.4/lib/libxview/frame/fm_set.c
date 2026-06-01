@@ -30,6 +30,9 @@ static char     sccsid[] = "@(#)fm_set.c 20.110 93/06/28";
 #endif
 #include <pixrect/memvar.h>
 
+/* XXX why's this needed? */
+#define NULL 0
+
 /* ACC_XVIEW */
 #define		FRAME_MENU_BLOCK	10
 Xv_private int				server_parse_keystr();

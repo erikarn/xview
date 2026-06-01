@@ -19,6 +19,9 @@ static char     sccsid[] = "@(#)fm_win.c 20.31 90/11/08";
 #include <xview_private/fm_impl.h>
 #include <xview_private/draw_impl.h>
 
+/* XXX why's this needed */
+#define NULL 0
+
 /*
  * use the window manager to set the position and trim the size of the base
  * frame.

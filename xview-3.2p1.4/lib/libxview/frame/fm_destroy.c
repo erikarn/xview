@@ -102,10 +102,10 @@ frame_destroy(frame_public, status)
         if (frame->default_icon)  {
 	    xv_destroy(frame->default_icon);
 
-	    frame->default_icon = NULL;
+	    frame->default_icon = XV_NULL;
 	}
 
-	if (frame->focus_window != NULL)  {
+	if (frame->focus_window != XV_NULL)  {
 	    Server_image	image;
 	    GC			gc;
 	    

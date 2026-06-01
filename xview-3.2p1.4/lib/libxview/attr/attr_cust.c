@@ -257,7 +257,7 @@ Xv_object	passed_owner;
     }
     else  {
 	owner = xv_get(obj, XV_OWNER, NULL);
-	server = attr_get_server(owner, NULL);
+	server = attr_get_server(owner, 0); /* TODO: is there a define to use for "default/no server" ? */
     }
 
     if (!server)  {
@@ -542,7 +542,7 @@ va_dcl
     char		*attr_name;
 
     if (!pkg)  {
-	return;
+	return FALSE;
     }
 
     VA_START(list, pkg);
@@ -573,5 +573,6 @@ va_dcl
     }
     va_end(list);
 
+    return TRUE;
 }
 

@@ -33,7 +33,7 @@ pw_char(pw, xw, yw, op, pixfont, c)
     char            str[2];
 
     str[0] = c;
-    str[1] = NULL;
+    str[1] = 0;
     (void) xv_text(pw, xw, yw, op, (Xv_opaque)pixfont, str);
 }
 
@@ -53,7 +53,7 @@ xv_ttext(window, xbasew, ybasew, op, pixfont, str)
     int             len;
 
     if ((len = strlen(str)) == 0) {
-	return;
+	return 0;
     }
 
     DRAWABLE_INFO_MACRO(window, info);
@@ -74,6 +74,7 @@ xv_ttext(window, xbasew, ybasew, op, pixfont, str)
     font = (XID) xv_get(pixfont, XV_XID);
     XSetFont(display, gc, font);
     XDrawString(display, d, gc, xbasew, ybasew, str, len);
+    return 1;
 }
 
 Xv_public int
@@ -97,7 +98,7 @@ xv_text(window, xbasew, ybasew, op, pixfont, str)
     gc = xv_find_proper_gc(display, info, PW_TEXT);
 
     if ((len = strlen(str)) == 0) {
-	return;
+	return 0;
     }
 
     /* SunView1.X incompatibility: NULL pixfont meant use system_font. */
@@ -120,6 +121,7 @@ xv_text(window, xbasew, ybasew, op, pixfont, str)
 	XDrawImageString(display, d, gc, xbasew, ybasew, str, len);
     } else
 	XDrawString(display, d, gc, xbasew, ybasew, str, len);
+   return 1;
 }
 
 Xv_public int
@@ -152,7 +154,7 @@ xv_glyph_char(window, x, y, width, height, pixfont, c, color_index)
     display = xv_display(info);
     d = (Drawable) xv_xid(info);
     s[0] = c;
-    s[1] = NULL;
+    s[1] = 0;
     gc = xv_find_proper_gc(display, info, PW_TEXT);
     gc1 = xv_find_proper_gc(display, info, PW_ROP_NULL_SRC);
     /*

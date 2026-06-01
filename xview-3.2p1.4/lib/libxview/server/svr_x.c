@@ -27,6 +27,10 @@ static char     sccsid[] = "@(#)svr_x.c 20.57 93/06/28";
 #include <xview_private/svr_impl.h>
 #include <X11/keysym.h>
 
+/* XXX why's this needed */
+#define NULL (void *) 0
+#define XV_NULL 0
+
 extern Display *XOpenDisplay();
 #ifndef __linux__
 Xv_private_data Defaults_pairs xv_kbd_cmds_value_pairs[4];
@@ -275,7 +279,7 @@ server_refresh_modifiers(server_public, update_map)
 	}
 
 	/* all our attempts failed */
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING, 
 		    XV_MSG("Problems setting default modifier mapping"),
 		 ERROR_PKG, SERVER,

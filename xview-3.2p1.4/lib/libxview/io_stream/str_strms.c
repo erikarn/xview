@@ -119,7 +119,7 @@ string_input_stream(s, in)
 
 	value = (STREAM *) xv_malloc(sizeof(STREAM));
 	if (value == NULL) {	/* malloc can fail */
-	    xv_error(NULL,
+	    xv_error(XV_NULL,
 		     ERROR_LAYER, ERROR_SYSTEM,
 		     0);
 	    return ((STREAM *)NULL);
@@ -130,7 +130,7 @@ string_input_stream(s, in)
 	data = (struct string_input_stream_data *) xv_malloc(
 				   sizeof(struct string_input_stream_data));
 	if (data == NULL) {
-	    xv_error(NULL,
+	    xv_error(XV_NULL,
 		     ERROR_LAYER, ERROR_SYSTEM,
 		     0);
 	    return ((STREAM *)NULL);
@@ -213,7 +213,7 @@ string_output_stream(s, out)
 
 	value = (STREAM *) xv_malloc(sizeof(STREAM));
 	if (value == NULL) {	/* malloc can fail */
-	    xv_error(NULL,
+	    xv_error(XV_NULL,
 		     ERROR_LAYER, ERROR_SYSTEM,
 		     0);
 	    return ((STREAM *)NULL);
@@ -224,7 +224,7 @@ string_output_stream(s, out)
 	data = (struct string_output_stream_data *) xv_malloc(
 				  sizeof(struct string_output_stream_data));
 	if (data == NULL) {
-	    xv_error(NULL,
+	    xv_error(XV_NULL,
 		     ERROR_LAYER, ERROR_SYSTEM,
 		     0);
 	    return ((STREAM *)NULL);

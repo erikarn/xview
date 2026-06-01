@@ -169,7 +169,7 @@ BuildDefaults(dnd)
     dnd->atom[DSDM] =    (Atom) xv_get(server,
 					SERVER_ATOM, "_SUN_DRAGDROP_DSDM");
     dnd->type = DND_MOVE;
-    dnd->sel = NULL;
+    dnd->sel = XV_NULL;
     dnd->siteRects = NULL;
     dnd->affXCursor = (Cursor)NULL; 
     dnd->xCursor = (Cursor)NULL;

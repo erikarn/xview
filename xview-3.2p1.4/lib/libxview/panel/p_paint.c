@@ -115,7 +115,7 @@ panel_display(panel, flag)
 /* calls the painting routine for panels or items, as appropriate.           */
 /*****************************************************************************/
 
-Xv_public
+Xv_public int
 panel_paint(client_object, flag)
     Panel           client_object;
     Panel_setting   flag;
@@ -123,7 +123,7 @@ panel_paint(client_object, flag)
     Panel_info     *object = PANEL_PRIVATE(client_object);
 
     if (!object || (flag != PANEL_CLEAR && flag != PANEL_NO_CLEAR))
-	return NULL;
+	return 0;
 
     if (is_panel(object)) {
 	(*object->ops.panel_op_paint) (object, flag);

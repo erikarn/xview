@@ -31,6 +31,11 @@ static Notify_client ndet_select_nclient = (Notify_client) & ndet_select_ibits;
 extern          errno;
 extern int      notify_exclude_fd;
 
+/*
+ * XXX TODO: again, why did they do this instead of using their own
+ * version of select() ? sheesh.
+ */
+
 extern int
 select(nfds, readfds, writefds, exceptfds, timeout)
     register int    nfds;

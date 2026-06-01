@@ -18,11 +18,11 @@ static char     sccsid[] = "@(#)txt_file.c 20.81 93/06/28";
 #include <xview_private/txt_impl.h>
 #include <xview_private/ev_impl.h>
 #include <xview_private/txt_18impl.h>
-#if defined(SVR4) || defined(__linux__)
+#if defined(SVR4) || defined(__linux__) || defined(__FreeBSD__)
 #include <dirent.h>
 #include <string.h>
 #include <unistd.h>
-#ifdef __linux__
+#if defined(__linux__) || defined(__FreeBSD__)
 #include <sys/types.h>
 #include <fcntl.h>
 #endif
@@ -53,7 +53,7 @@ extern char    *getcwd();
 extern char    *getwd();
 #endif /* SVR4 */
 
-#if defined(__linux__) && defined(__GLIBC__)
+#if defined(__FreeBSD__) || (defined(__linux__) && defined(__GLIBC__))
 /* martin.buck@bigfoot.com */
 #include <errno.h>
 #else
@@ -989,7 +989,7 @@ textsw_cd(textsw, locx, locy)
 				    textsw, buf, SIZEOF(buf), locx, locy)) {
 	(void) textsw_change_directory(textsw, buf, FALSE, locx, locy);
     }
-    return;
+    return 0;
 }
 
 Pkg_private     Textsw_status
@@ -1087,7 +1087,7 @@ textsw_file_stuff(view, locx, locy)
 	if (status != ES_SUCCESS && status != ES_SHORT_WRITE)
 	    goto InternalError;
     }
-    return;
+    return 0;
 InternalError:
     if (cannot_open) {
 	CHAR           *full_pathname;

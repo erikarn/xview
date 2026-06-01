@@ -362,6 +362,7 @@ rl_free(rl)
     *rl = rl_null;
 }
 
+int
 rl_coalesce(rl)
     register struct rectlist *rl;
 {
@@ -373,7 +374,7 @@ rl_coalesce(rl)
      * If already one rect in list then can't do any better.
      */
     if (rl->rl_head == rl->rl_tail)
-	return;
+	return 0;
     /*
      * Sum area in rect list
      */
@@ -388,21 +389,24 @@ rl_coalesce(rl)
 	(void) rl_free(rl);
 	(void) rl_initwithrect(&rbound, rl);
     }
+    return 1;
 }
 
+int
 rl_normalize(rl)
     register struct rectlist *rl;
 {
     struct rectnode *rn;
 
     if (rl->rl_x == 0 && rl->rl_y == 0)
-	return;
+	return 0;
     rl_rectoffset(rl, &rl->rl_bound, &rl->rl_bound);
     for (rn = rl->rl_head; rn; rn = rn->rn_next) {
 	rl_rectoffset(rl, &rn->rn_rect, &rn->rn_rect);
     }
     rl->rl_x = 0;
     rl->rl_y = 0;
+    return 1;
 }
 
 /* Debug Utilities	 */
@@ -432,6 +436,7 @@ rl_print(rl, tag)
 /*
  * Create node for r and app to rl
  */
+int
 _rl_appendrect(r, rl)
     register struct rect *r;
     register struct rectlist *rl;
@@ -439,10 +444,11 @@ _rl_appendrect(r, rl)
     register struct rectnode *rn;
 
     if (rect_isnull(r))
-	return;
+	return 0;
     rn = _rl_getrectnode(r);
 
     _rl_appendrectnode(rl, rn);
+    return 1;
 }
 
 _rl_append(rlBase, rlAdd)
@@ -559,6 +565,7 @@ _rl_difrects(r1, r2, rl)
     }
 }
 
+int
 _rl_equal(rl1, rl2)
     register struct rectlist *rl1, *rl2;
 {
@@ -571,14 +578,17 @@ _rl_equal(rl1, rl2)
 	return (FALSE);
 }
 
+int
 _rl_freerectnode(rn)
     register struct rectnode *rn;
 {
 
     rn->rn_next = rnFree;
     rnFree = rn;
+    return 0;
 }
 
+int
 _rl_removerect(r, rl)
     register struct rect *r;
     register struct rectlist *rl;
@@ -588,7 +598,7 @@ _rl_removerect(r, rl)
     struct rect     rtemp;
 
     if (rl->rl_head == 0)
-	return;
+	return 0;
     for (rnPtr = &(rl->rl_head); *rnPtr; rnPtr = rn_nextPtr) {
 	rl_rectoffset(rl, &((*rnPtr)->rn_rect), &rtemp);
 	rn_nextPtr = &((*rnPtr)->rn_next);
@@ -605,8 +615,10 @@ _rl_removerect(r, rl)
 	    }
 	}
     }
+    return 1;
 }
 
+int
 _rl_union(rlBase, rlAdd)
     register struct rectlist *rlBase, *rlAdd;
 {
@@ -617,6 +629,7 @@ _rl_union(rlBase, rlAdd)
 	rl_rectoffset(rlAdd, &rn->rn_rect, &r);
 	(void) rl_rectunion(&r, rlBase, rlBase);
     }
+    return 1;
 }
 
 struct rectnode **

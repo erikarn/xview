@@ -324,7 +324,7 @@ panel_unlink(ip, destroy)
 
     /* if it's default panel item, clear the default value */
     if (panel->default_item == ITEM_PUBLIC(ip))
-	panel->default_item = NULL;
+	panel->default_item = XV_NULL;
 
     /* unlinked item is no longer current */
     if (panel->current == ip)
@@ -787,7 +787,7 @@ panel_nullproc()
 }
 
 
-Pkg_private
+Pkg_private int
 panel_free_choices(choices, first, last)
     Panel_image    *choices;
     int             first, last;
@@ -795,7 +795,7 @@ panel_free_choices(choices, first, last)
     register int    i;		/* counter */
 
     if (!choices || last < 0)
-	return;
+	return 0;
 
     /* free the choice strings */
     for (i = first; i <= last; i++) {
@@ -803,6 +803,7 @@ panel_free_choices(choices, first, last)
     }
 
     free((char *) choices);
+    return 1;
 }				/* panel_free_choices */
 
 Pkg_private void
@@ -966,7 +967,7 @@ panel_set_kbd_focus(panel, ip)
     Item_info      *ip;
 {
     if (ip == NULL || hidden(ip))
-	return NULL;
+	return XV_NULL;
 
     panel_yield_kbd_focus(panel);
     panel->kbd_focus_item = ip;
@@ -982,7 +983,7 @@ panel_advance_caret(panel_public)
     Panel_info     *panel = PANEL_PRIVATE(panel_public);
 
     if (!panel->kbd_focus_item)
-	return (NULL);
+	return (XV_NULL);
 
     (void) panel_set_kbd_focus(panel, panel_next_kbd_focus(panel, TRUE));
 
@@ -997,7 +998,7 @@ panel_backup_caret(panel_public)
     Panel_info     *panel = PANEL_PRIVATE(panel_public);
 
     if (!panel->kbd_focus_item)
-	return (NULL);
+	return (XV_NULL);
 
     (void) panel_set_kbd_focus(panel, panel_previous_kbd_focus(panel, TRUE));
 
@@ -1297,7 +1298,7 @@ panel_user_error(object, event)
 		panel->status.pointer_grabbed = TRUE;
 	}
     } else {
-	panel_set_cursor(panel, event_window(event), NULL);
+	panel_set_cursor(panel, event_window(event), XV_ATTR_NULL);
 	if (panel->status.pointer_grabbed) {
 	    XUngrabPointer(xv_display(grab_info), CurrentTime);
 	    panel->status.pointer_grabbed = FALSE;

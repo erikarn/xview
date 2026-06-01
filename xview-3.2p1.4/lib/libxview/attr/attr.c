@@ -31,7 +31,7 @@ Attr_avlist attr_make_count( listhead, listlen, valist, countptr )
     va_list         valist;
     int            *countptr;
 {
-    return( copy_va_to_av( valist, listhead, NULL ));
+    return( copy_va_to_av( valist, listhead, 0));
 }
 
 /*
@@ -94,7 +94,8 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
 #if (__GLIBC__ > 2) || (__GLIBC__ == 2 && __GLIBC_MINOR__ >= 1)
    __va_copy(valist, valist1);
 #else
-   valist = valist1;
+   va_copy(valist, valist1);
+//   valist = valist1;
 #endif   
    avlist = avlist1;
 
@@ -110,7 +111,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
    {
       if( ++arg_count > arg_count_max )
       {
-         xv_error( NULL,
+         xv_error(XV_NULL,
                    ERROR_STRING, XV_MSG(
               "A/V list more than 250 elements long, extra elements ignored"),
                    0);
@@ -125,7 +126,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
 
             if(( arg_count += cardinality ) > arg_count_max )
             {
-               xv_error( NULL,
+               xv_error(XV_NULL,
                          ERROR_STRING, XV_MSG(
                "A/V list more than 250 elements long, extra elements ignored"),
                          0);
@@ -148,7 +149,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
                   do {
                       if(( arg_count += cardinality ) > arg_count_max )
                       {
-                         xv_error( NULL,
+                         xv_error(XV_NULL,
                                    ERROR_STRING, XV_MSG(
               "A/V list more than 250 elements long, extra elements ignored"),
                                    0);
@@ -162,7 +163,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
                case ATTR_LIST_IS_PTR:
                   if( ++arg_count  > arg_count_max )
                   {
-                     xv_error( NULL,
+                     xv_error(XV_NULL,
                                ERROR_STRING, XV_MSG(
               "A/V list more than 250 elements long, extra elements ignored"),
                                0);
@@ -182,7 +183,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
 
                   if( ++arg_count  > arg_count_max )
                   {
-                     xv_error( NULL,
+                     xv_error(XV_NULL,
                                ERROR_STRING, XV_MSG(
               "A/V list more than 250 elements long, extra elements ignored"),
                                0);
@@ -193,7 +194,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
 
                   if(( arg_count += count ) > arg_count_max )
                   {
-                     xv_error( NULL,
+                     xv_error(XV_NULL,
                                ERROR_STRING, XV_MSG(
               "A/V list more than 250 elements long, extra elements ignored"),
                                0);
@@ -207,7 +208,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
                 case ATTR_LIST_IS_PTR:
                    if( ++arg_count  > arg_count_max )
                    {
-                      xv_error( NULL,
+                      xv_error(XV_NULL,
                                 ERROR_STRING, XV_MSG(
               "A/V list more than 250 elements long, extra elements ignored"),
                                 0);
@@ -235,7 +236,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
                    {
                       if( ++arg_count  > arg_count_max )
                       {
-                         xv_error( NULL,
+                         xv_error(XV_NULL,
                                    ERROR_STRING, XV_MSG(
               "A/V list more than 250 elements long, extra elements ignored"),
                                    0);
@@ -262,7 +263,7 @@ Xv_private Attr_avlist copy_va_to_av( valist1, avlist1, attr1 )
       attr = va_arg( valist, Attr_attribute );
    }    
 
-   *avlist = NULL;
+   *avlist = 0; /* XXX TODO: better value than 0? */
    if( !avlist1 )
    {
       avlist_size = (( avlist - avlist_tmp ) + 1 ) * sizeof( Attr_attribute );

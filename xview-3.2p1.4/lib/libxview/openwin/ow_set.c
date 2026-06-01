@@ -274,7 +274,7 @@ ow_parse_split_attrs(owin, avlist)
     Openwin_attribute attr;
     Openwin_split_direction split_direction = OPENWIN_SPLIT_HORIZONTAL;
     Openwin_view_info *view;
-    Xv_Window       split_view = NULL;
+    Xv_Window       split_view = XV_NULL;
     int             split_position = 0;
     int             split_viewstart = OPENWIN_SPLIT_NEWVIEW_IN_PLACE;
     Rect            r;
@@ -436,7 +436,7 @@ ow_set_scrollbar(owin, sb, direction)
 	/* for each view unset as having sb and adjust view */
 	for (view = owin->views; view != NULL; view = view->next_view) {
 	    sb = openwin_sb(view, direction);
-	    openwin_set_sb(view, direction, NULL);
+	    openwin_set_sb(view, direction, XV_NULL);
 	    if (sb != NULL) {
 		xv_destroy(sb);
 	    }

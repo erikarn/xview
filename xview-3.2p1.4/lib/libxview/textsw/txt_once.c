@@ -44,7 +44,9 @@ static char	sccsid[] = "@(#)txt_once.c 20.131 93/06/28";
 #ifdef OW_I18N
 #include <xview_private/draw_impl.h>
 #endif
-#ifdef SVR4
+#ifdef SVR
+#include <dirent.h>
+#elif __FreeBSD__
 #include <dirent.h>
 #else
 #include <sys/dir.h>
@@ -207,7 +209,7 @@ textsw_read_defaults(textsw, defaults)
 {
     char           *def_str;	/* Strings owned by defaults. */
     register Attr_attribute attr;
-    Xv_opaque       font = NULL;
+    Xv_opaque       font = XV_NULL;
     char	   *name;
     Xv_opaque       textsw_public = TEXTSW_PUBLIC(textsw);
     int             is_client_pane = xv_get(textsw_public,
@@ -1357,7 +1359,7 @@ contents or store the contents as a new file."),
 	    
 	xv_destroy(view->drop_site);
 	textsw_view_cleanup(view);
-	((Xv_textsw_view*)view_public)->private_data = NULL; /* WG Mar '95 */
+	((Xv_textsw_view*)view_public)->private_data = XV_NULL; /* WG Mar '95 */
 	break;
 
       default:			/* Conservative in face of new cases. */

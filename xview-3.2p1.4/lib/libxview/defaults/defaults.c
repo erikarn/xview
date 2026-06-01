@@ -145,7 +145,7 @@ defaults_get_boolean(name, class, default_bool)
 	(void) sprintf(buffer,
 	       XV_MSG("\"%s\" is an unrecognized boolean value (Defaults package)"),
 		       string_value);
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING, buffer,
 		 0);
 	value = default_bool;
@@ -180,7 +180,7 @@ defaults_get_character(name, class, default_char)
 	sprintf(buffer, 
 		XV_MSG("\"%s\" is not a character constant (Defaults package)"),
 		string_value);
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING, buffer,
 		 0);
 	return default_char;
@@ -256,7 +256,7 @@ defaults_get_integer(name, class, default_integer)
 	sprintf(buffer, 
 		XV_MSG("\"%s\" is not an integer (Defaults package)"), 
 		string_value);
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING, buffer,
 		 0);
 	return default_integer;
@@ -296,7 +296,7 @@ defaults_get_integer_check(name, class, default_int, minimum, maximum)
 	sprintf(buffer, 
 	XV_MSG("The value of name \"%s\" (class \"%s\") is %d,\nwhich is not between %d and %d. (Defaults package)"),
 		name, class, value, minimum, maximum);
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING, buffer,
 		 0);
 	return default_int;

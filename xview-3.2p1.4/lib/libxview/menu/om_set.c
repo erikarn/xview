@@ -21,6 +21,9 @@ static char     sccsid[] = "@(#)om_set.c 20.96 93/06/28";
 
 /* -------------------------------------------------------------------- */
 
+/* XXX TODO why's this needed */
+#define NULL 0
+
 /*
  * Public
  */
@@ -631,7 +634,7 @@ menu_gen_pin_window:
 		    (void) sprintf(dummy,
 			   XV_MSG("Invalid argument for attribute MENU_LINE_AFTER_ITEM: %d"),
 				   (int) attrs[1]);
-		    xv_error(NULL,
+		    xv_error(XV_NULL,
 			     ERROR_STRING, dummy,
 			     ERROR_PKG, MENU,
 			     0);
@@ -640,7 +643,7 @@ menu_gen_pin_window:
 	    break;
 
 	  case MENU_CLASS:
-	    xv_error(NULL,
+	    xv_error(XV_NULL,
 		 ERROR_STRING, 
 		    XV_MSG("MENU_CLASS attribute is get-only"),
 		 ERROR_PKG, MENU,
@@ -1310,7 +1313,7 @@ menu_item_sets(menu_item_public, attrs)
 		    (void) sprintf(dummy,
 			   XV_MSG("Invalid argument for attribute MENU_LINE_AFTER_ITEM: %d"),
 				   (int) attrs[1]);
-		    xv_error(NULL,
+		    xv_error(XV_NULL,
 			     ERROR_STRING, dummy,
 			     ERROR_PKG, MENU,
 			     0);
@@ -1817,7 +1820,7 @@ menu_set_acc_on_frame(frame,menu,item, set)
 		            acc_string ? acc_string : "NULL");
 #endif /* OW_I18N */
 
-                        xv_error(NULL, ERROR_STRING, i18n_str, NULL);
+                        xv_error(XV_NULL, ERROR_STRING, i18n_str, NULL);
 		    }
 		    else  {
                         menu_set_key_qual(menu, item, TRUE, keysym, 
@@ -1850,7 +1853,7 @@ menu_set_acc_on_frame(frame,menu,item, set)
 		        acc_string ? acc_string : "NULL");
 #endif /* OW_I18N */
 
-                    xv_error(NULL, ERROR_STRING, i18n_str, 0);
+                    xv_error(XV_NULL, ERROR_STRING, i18n_str, 0);
 		}
 
 		/*

@@ -56,7 +56,7 @@ hash_create(size, key_empty, key_equal, key_hash, key_insert,
     register Hash   hash;	/* New hash table */
 
     if (check != 7) {
-	xv_error(NULL, XV_ERROR_NON_RECOVERABLE, XV_ERROR_INTERNAL,
+	xv_error(XV_NULL, XV_ERROR_NON_RECOVERABLE, XV_ERROR_INTERNAL,
 		 XV_ERROR_STRING, "hash_create(): Wrong number of arguments",
 		 0);
     }
@@ -155,7 +155,7 @@ hash_get(hash, key)
 	(void) sprintf(dummy,
 		       "hash_get():Could not find key (%x) in table (%x)",
 		       key, hash);
-	xv_error(NULL, XV_ERROR_NON_RECOVERABLE, XV_ERROR_INTERNAL,
+	xv_error(XV_NULL, XV_ERROR_NON_RECOVERABLE, XV_ERROR_INTERNAL,
 		 XV_ERROR_STRING, dummy, 0);
     } else
 	return hash->values[index];
@@ -504,7 +504,7 @@ hash_get_memory(size)
 	    (void) sprintf(dummy,
 			   "Could not valloc %d bytes (Out of swap space?)",
 			   size_to_valloc);
-	    xv_error(NULL, XV_ERROR_NON_RECOVERABLE, XV_ERROR_INTERNAL,
+	    xv_error(XV_NULL, XV_ERROR_NON_RECOVERABLE, XV_ERROR_INTERNAL,
 		     XV_ERROR_STRING, dummy, 0);
 	}
 	end_plus_one = next_free + size_to_valloc;

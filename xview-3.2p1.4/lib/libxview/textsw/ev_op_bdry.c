@@ -229,6 +229,7 @@ ev_op_bdry_info(op_bdry, pos, next_i)
     return (result);
 }
 
+int
 ev_remove_op_bdry(op_bdry, pos, type, mask)
     Ev_finger_table *op_bdry;
     register Es_index pos;
@@ -251,7 +252,7 @@ ev_remove_op_bdry(op_bdry, pos, type, mask)
     }
     LINT_IGNORE(ASSUME(0));	/* There should be an entry */
 Return:
-    return;
+    return 0;
 }
 
 #ifdef OW_I18N

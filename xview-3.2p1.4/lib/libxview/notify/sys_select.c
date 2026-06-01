@@ -14,7 +14,11 @@ static char     sccsid[] = "@(#)sys_select.c 20.17 93/06/28 Copyr 1985 Sun Micro
  * Sys_select.c - Real system call to select.
  */
 
-#ifndef SVR4
+#if defined(__FreeBSD__)
+#include <sys/syscall.h>
+#include <unistd.h>
+
+#elif !defined(SVR4)
 #ifndef __linux__
 #include <syscall.h>
 #else
@@ -38,9 +42,21 @@ extern          errno;
 #define NULL	0
 #endif 
 
+#if defined(__FreeBSD__)
+pkg_private int
+notify_select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, struct timeval *tv)
+{
+
+	int ret;
+
+	ret = syscall(SYS_select, nfds, readfds, writefds, exceptfds, tv);
+	return (ret);
+}
+
+#else /* !freebsd */
+
 pkg_private int
 #ifndef SVR4
-notify_select(nfds, readfds, writefds, exceptfds, tv)
 #else /* SVR4 */
 notify_select(nfds, in0, out0, ex0, tv)
 #endif /* SVR4 */
@@ -243,3 +259,5 @@ done:
     return (rv);
 #endif /* SVR4 */
 }
+
+#endif /* !FreeBSD */

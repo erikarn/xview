@@ -272,7 +272,7 @@ canvas_paint_event(window_public, event, arg, type)
 	if (sb) {
 	    Event	    sb_event;
 
-	    event_init(&sb_event);
+	    event_init(&sb_event); /* TODO: create a way to typecast a pointer -> Xv_object ? */
 	    event_set_action(&sb_event, ACTION_MENU);
 	    event_set_window(&sb_event, sb);
 	    sb_event.ie_flags = event->ie_flags; /* set up/down flag */

@@ -17,6 +17,9 @@ static char     sccsid[] = "@(#)fmhlp_set.c 1.26 93/06/28";
 #include <xview_private/wmgr_decor.h>
 #include <xview/server.h>
 
+/* XXX why's this needed? */
+#define NULL 0
+
 #ifdef OW_I18N
      /*
       * Following is NOT hard code limits, but for optimization to

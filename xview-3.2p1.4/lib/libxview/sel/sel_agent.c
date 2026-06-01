@@ -41,6 +41,10 @@ static char     sccsid[] = "@(#)sel_agent.c 1.81 93/06/29";
 #include <unistd.h>
 #endif /* SVR4 */
 
+/* XXX why's this needed */
+#define XV_NULL (Xv_opaque) 0
+#define NULL (void *) 0
+
 
 static void     selection_agent_process_functions();
 static Seln_result selection_agent_process_request();
@@ -484,7 +488,7 @@ sel_get_wcs(server, selection, replier_data, length, target)
  
 #ifdef DEBUG                     
         if (bytes_remaining != 0)
-            xv_error(NULL,
+            xv_error(XV_NULL,
                 ERROR_STRING, "Property not deleted on server during selection",                0);
 #endif /* DEBUG */
  
@@ -1778,7 +1782,7 @@ register Atom  *current_value;
 
 				    /* else, lets get it's value.             */
         if ((*current_value = XInternAtom(dpy, prop_name, 0)) == None) 
-                xv_error(NULL,
+                xv_error(XV_NULL,
                         ERROR_STRING,
 		    XV_MSG("Couldn't get selection atom, selections may not work. (Selection package)"),
 			0);

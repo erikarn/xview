@@ -69,6 +69,9 @@ EXTERN_FUNCTION (Attr_avlist copy_va_to_av, (va_list valist, Attr_avlist avlist,
 #ifdef __linux__
 #define	XV_USE_TERMIOS
 #undef	XV_USE_SVR4_PTYS
+#elif defined (__FreeBSD__)
+#define	XV_USE_TERMIOS
+#undef	XV_USE_SVR4_PTYS
 #else
 #ifdef	SVR4
 #define	XV_USE_TERMIOS

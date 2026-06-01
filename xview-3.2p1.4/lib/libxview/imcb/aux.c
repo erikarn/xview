@@ -62,7 +62,7 @@ aux_start (ic, client_data, callback_data)
      * Create aux info structure 
      */
     if( !aux_info_create(client_data) ) {
-	xv_error( NULL,
+	xv_error(XV_NULL,
 		ERROR_STRING,
 		XV_MSG("Aux callback: out of memory"),
 		0 );
@@ -239,7 +239,7 @@ aux_start (ic, client_data, callback_data)
      */
 
 err_return:     /* xv-object creation failure */
-    xv_error( NULL,
+    xv_error(XV_NULL,
 	ERROR_STRING,
 	XV_MSG("Aux callback: failed to create xv_object "),
 	0 );
@@ -554,7 +554,7 @@ aux_get_frame(dpy, cb_data)
 		    (void) sprintf(buf,
 		        XV_MSG("aux: font(%s) couldn't find, use default"),
 			aux_defaults.font_name);
-		    xv_error(NULL, ERROR_STRING, buf, NULL);
+		    xv_error(XV_NULL, ERROR_STRING, buf, NULL);
 		}
 	}
 

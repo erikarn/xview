@@ -22,7 +22,7 @@ static char     sccsid[] = "@(#)term_ntfy.c 20.60 93/06/28";
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
-#if defined(SVR4) || defined(__linux__)
+#if defined(SVR4) || defined(__linux__) || defined(__FreeBSD__)
 #include <unistd.h>
 #endif
 

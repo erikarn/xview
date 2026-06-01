@@ -19,6 +19,8 @@ static char     sccsid[] = "@(#)txt_filter.c 20.48 93/06/28";
 #include <unistd.h>
 #ifdef SVR4
 #include <dirent.h>
+#elif defined(__FreeBSD__)
+#include <dirent.h>
 #else
 #include <sys/dir.h>
 #endif /* SVR4 */
@@ -161,7 +163,7 @@ textsw_call_filter(view, filter_argv)
     int             filter_input, filter_output, result = 0;
     Es_index        save_length;
     Ev_mark_object  save_lpo_id;
-    Ev_mark_object  save_insert = NULL;
+    Ev_mark_object  save_insert = XV_NULL;
     int             pid;
     Textsw_selection_object selection;
     Notify_func     old_sigpipe = (Notify_func) 0;
@@ -855,12 +857,9 @@ textsw_close_nonstd_fds_on_exec()
 {
     int             fd, max_fds = GETDTABLESIZE();
 
+    /* XXX TODO: deleted SVR4 / xv_fcntl from here */
     for (fd = STDERR + 1; fd < max_fds; fd++)
-#ifdef SVR4
-	(void) xv_fcntl(fd, F_SETFD, 1);
-#else
 	(void) fcntl(fd, F_SETFD, 1);
-#endif
 }
 
 static int
@@ -907,26 +906,11 @@ start_filter(filter_argv, filter_input, filter_output)
      * deadly embrace while pushing the data through the filter.
      */
 
-#ifdef SVR4
-    if (xv_fcntl(to_filter[OUTPUT], F_SETFL, FNDELAY) == -1)
-#else
-#if !defined(__linux__) || defined(FNDELAY)
-    if (fcntl(to_filter[OUTPUT], F_SETFL, FNDELAY) == -1)
-#else
+    /* XXX TODO: deleted SVR4 / xv_fcntl here and below */
     if (fcntl(to_filter[OUTPUT], F_SETFL, O_NONBLOCK) == -1)
-#endif
-#endif
 	return (FAIL);
 
-#ifdef SVR4
-    if (xv_fcntl(from_filter[INPUT], F_SETFL, FNDELAY) == -1)
-#else
-#if !defined(__linux__) || defined(FNDELAY)
-    if (fcntl(from_filter[INPUT], F_SETFL, FNDELAY) == -1)
-#else
     if (fcntl(from_filter[INPUT], F_SETFL, O_NONBLOCK) == -1)
-#endif
-#endif
 	return (FAIL);
 
     *filter_input = to_filter[OUTPUT];

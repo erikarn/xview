@@ -425,7 +425,7 @@
 				  (ie)->ie_shiftmask = (ie)->ie_locx = \
 				  (ie)->ie_locy = (ie)->ie_time.tv_sec = \
 				  (ie)->ie_time.tv_usec = 0, \
-				  (ie)->ie_win = NULL, \
+				  (ie)->ie_win = XV_NULL, \
 				  (ie)->ie_xevent = NULL, \
                     		  (ie)->ie_string = NULL, \
 				  (ie)->ie_code = (ie)->action  =  \

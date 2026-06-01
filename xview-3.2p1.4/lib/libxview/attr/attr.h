@@ -236,6 +236,7 @@
  */
 typedef unsigned long	 Attr_attribute;	/* 32 bit quantity */
 typedef Attr_attribute	*Attr_avlist;
+#define XV_ATTR_NULL	(Attr_attribute) 0
 
 /*
  * Enumerations 

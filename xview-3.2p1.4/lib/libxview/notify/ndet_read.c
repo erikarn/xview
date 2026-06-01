@@ -29,6 +29,10 @@ static int      ndet_read_done;
 
 static Notify_client ndet_read_nclient = (Notify_client) & ndet_read_done;
 
+/*
+ * XXX TODO: god damnit they shouldn't have done this and should've
+ * used their own function name to not clash with things like this.
+ */
 extern int
 read(fd, buf, nbytes)
     register int    fd;

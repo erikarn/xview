@@ -24,6 +24,7 @@ static char     sccsid[] = "@(#)rect.c 20.17 93/06/28 Copyr 1984 Sun Micro";
 /*
  * Rect geometry functions
  */
+void
 rect_intersection(r1, r2, r)
     register struct rect *r1, *r2, *r;
 {
@@ -161,7 +162,7 @@ rect_order(r1, r2, sortorder)
 	return (TRUE);
 	break;
       default:
-	xv_error(NULL,
+	xv_error(XV_NULL,
 		 ERROR_STRING, 
 		 XV_MSG("Bad sortorder arg in mostRect"),
 		 0);
