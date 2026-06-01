@@ -213,7 +213,8 @@ extern	sigset_t ntfy_sigs_delayed;/* Bit mask of signals received while in
 #define sigisempty(s)   (!(((s)->__sigbits[0]) | ((s)->__sigbits[1])   \
                         | ((s)->__sigbits[2]) | ((s)->__sigbits[3])))
 #elif defined(__FreeBSD__)
-#define sigisempty(s) SIGISEMPTY(s)
+#include <sys/signalvar.h>
+#define sigisempty(s) __sigisempty(s)
 #else
 #define sigisempty(s)   (!(*(s)))
 #endif
